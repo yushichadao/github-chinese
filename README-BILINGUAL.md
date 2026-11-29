@@ -4,7 +4,12 @@ Fork 自 [maboloshi/github-chinese](https://github.com/maboloshi/github-chinese)
 
 ## 与原版的区别
 
-原版把界面全部译成中文（Fork → 复刻）。本分支在此基础上，把**专业术语**改为「中文（English）」对照显示，普通文案仍直接汉化：
+原版把界面全部译成中文。本分支做了两件事：
+
+1. **术语对照**：专业术语以「中文（English）」对照显示，普通文案仍直接汉化。
+2. **译法清洗**：把港台式和不规范译法统一为内地译法，共清洗 570 处译文。
+
+主要译法对照：
 
 | 英文原文 | 原版 | 本分支 |
 | --- | --- | --- |
@@ -13,10 +18,13 @@ Fork 自 [maboloshi/github-chinese](https://github.com/maboloshi/github-chinese)
 | Repository | 仓库 | 仓库（Repository） |
 | Issues | 议题 | 议题（Issues） |
 | Pull requests | 拉取请求 | 拉取请求（Pull requests） |
-| Star | 星标 | 标星（Star） |
+| Star | 标星 | 星标（Star） |
+| Assignee | 受理人 | 负责人（Assignee） |
+| Profile | 个人资料页 | 个人信息（Profile） |
+| Sign out | 登出 | 退出登录（Sign out） |
 | Translate | 翻译 | 翻译（Translate） |
 
-标准沿用上游 `docs/terms.json`（46 个术语、多标签），并让你之前确认的译法优先（如 Fork 用“派生”而非上游的“复刻”）。
+清洗的港台式译法：受理人→负责人、标星→星标、复刻→派生、个人资料→个人信息、登出→退出登录、使用者→用户、栏目→分组/列、设定→设置、自述文件→README 文件、还原→恢复等，共 570 处。术语对照表 150 条，按内地译法生成。
 
 共 131 条术语对照。未命中术语表的界面文案保持词库原译文，长句、代码、表单内容不受影响。
 

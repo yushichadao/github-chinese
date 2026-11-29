@@ -1,8 +1,8 @@
 /* GitHub 中文化 - 术语对照补丁（中文（English）格式）
  * 由 fork 分支 bilingual-contrast 维护，词库更新不受影响。
- * 用户确认译法优先，其余取自上游 docs/terms.json。
+ * 采用内地译法；Star=星标、Fork=派生、Assignee=负责人。
  */
-(function(root){
+(function (root) {
   "use strict";
   root.GH_BILINGUAL_TERMS = {
   "Repositories": "仓库（Repositories）",
@@ -12,7 +12,7 @@
   "Pull requests": "拉取请求（Pull requests）",
   "Pull request": "拉取请求（Pull request）",
   "Fork": "派生（Fork）",
-  "Forks": "复刻（Forks）",
+  "Forks": "派生（Forks）",
   "Releases": "发行版（Releases）",
   "Release": "发行版（Release）",
   "Workflow": "工作流（Workflow）",
@@ -28,7 +28,7 @@
   "Configure": "配置（Configure）",
   "Remove": "移除（Remove）",
   "Active": "活跃（Active）",
-  "Draft": "草稿（Draft）",
+  "Draft": "草案（Draft）",
   "Archive": "归档（Archive）",
   "Archives": "归档（Archives）",
   "Discussions": "讨论（Discussions）",
@@ -49,12 +49,12 @@
   "Settings": "设置（Settings）",
   "Watch": "关注（Watch）",
   "Stars": "星标（Stars）",
-  "Star": "标星（Star）",
+  "Star": "星标（Star）",
   "Moderation": "社区管理（Moderation）",
   "Policies": "策略（Policies）",
   "policies": "策略（policies）",
   "Planning": "计划（Planning）",
-  "Assignees": "受理人（Assignees）",
+  "Assignees": "负责人（Assignees）",
   "Profile": "个人信息（Profile）",
   "Recently updated": "最近更新（Recently updated）",
   "Least recently updated": "最早更新（Least recently updated）",
@@ -75,7 +75,7 @@
   "Blame": "追溯（Blame）",
   "Diff": "差异（Diff）",
   "Patch": "补丁（Patch）",
-  "Revert": "还原（Revert）",
+  "Revert": "恢复（Revert）",
   "Cherry-pick": "挑选提交（Cherry-pick）",
   "Job": "作业（Job）",
   "Runner": "运行器（Runner）",
@@ -85,7 +85,7 @@
   "Cache": "缓存（Cache）",
   "Environment": "环境（Environment）",
   "Deployment": "部署（Deployment）",
-  "Webhook": "网络钩子（Webhook）",
+  "Webhook": "Webhook（Webhook）",
   "Token": "令牌（Token）",
   "OAuth": "OAuth 授权（OAuth）",
   "GPG": "GPG 签名（GPG）",
@@ -127,7 +127,7 @@
   "Binary": "二进制文件（Binary）",
   "Executable": "可执行文件（Executable）",
   "Symlink": "符号链接（Symlink）",
-  "README": "项目说明（README）",
+  "README": "README（README）",
   "LICENSE": "许可证（LICENSE）",
   "Changelog": "变更日志（Changelog）",
   "Backlog": "待办列表（Backlog）",
@@ -135,17 +135,25 @@
   "Kanban": "看板（Kanban）",
   "Board": "看板（Board）",
   "Card": "卡片（Card）",
-  "Column": "列（Column）"
+  "Column": "列（Column）",
+  "Sign out": "退出登录（Sign out）",
+  "Sign in": "登录（Sign in）",
+  "Log out": "退出登录（Log out）",
+  "Log in": "登录（Log in）",
+  "Watching": "关注（Watching）",
+  "Unwatch": "取消关注（Unwatch）",
+  "Explore": "探索（Explore）",
+  "Trending": "趋势（Trending）",
+  "Sponsor": "赞助（Sponsor）",
+  "Sponsors": "赞助（Sponsors）",
+  "Discussion": "讨论（Discussion）",
+  "Wiki": "Wiki（Wiki）",
+  "Wikis": "Wiki（Wikis）",
+  "Gists": "代码片段（Gists）",
+  "Your projects": "您的项目（Your projects）",
+  "Your stars": "您的星标（Your stars）",
+  "Request review": "请求审查（Request review）",
+  "Add collaborator": "添加协作者（Add collaborator）",
+  "Public profile": "公开个人信息（Public profile）"
 };
-  root.GH_BILINGUAL_CONTRAST = function(dict){
-    var T = root.GH_BILINGUAL_TERMS;
-    var out = {};
-    for (var k in dict) {
-      if (!Object.prototype.hasOwnProperty.call(dict,k)) continue;
-      var v = dict[k];
-      if (typeof v === "string" && T[k] !== undefined) out[k] = T[k];
-      else out[k] = v;
-    }
-    return out;
-  };
 })(typeof window !== "undefined" ? window : this);
