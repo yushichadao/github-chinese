@@ -1,11 +1,11 @@
 // ==UserScript==
-// @name         GitHub 中文化插件
-// @namespace    https://github.com/maboloshi/github-chinese
-// @description  中文化 GitHub 界面的部分菜单及内容。原作者为楼教主(http://www.52cik.com/)。
+// @name         GitHub 中文化插件 · 术语对照版
+// @namespace    https://github.com/yushichadao/github-chinese
+// @description  中文化 GitHub 界面，专业术语以「中文（English）」对照显示。Fork 自 maboloshi/github-chinese，原作者楼教主(http://www.52cik.com/)。
 // @copyright    2021, 沙漠之子 (https://maboloshi.github.io/Blog)
 // @icon         https://github.githubassets.com/pinned-octocat.svg
-// @version      1.9.4.6-2026-11-21
-// @author       沙漠之子
+// @version      1.9.4.6-bilingual-1
+// @author       沙漠之子（Fork 改造：yushichadao）
 // @license      GPL-3.0
 // @match        https://github.com/*
 // @match        https://skills.github.com/*
@@ -27,6 +27,24 @@
 
 (function (window, document, undefined) {
     'use strict';
+
+    /* ======================= 术语对照补丁（Fork 新增） =======================
+     * 将命中术语表的界面文案由纯中文改为「中文（English）」对照，
+     * 例如 复刻 → 派生（Fork）、提交 → 提交（Commit）。
+     * 补丁数据由 GH_BILINGUAL_TERMS 提供；未命中术语的文案保持原词库译文不变。
+     * 用户确认译法优先，其余取自上游 docs/terms.json。
+     * ==================================================================== */
+    function applyTermContrast(dict) {
+        var T = (typeof GH_BILINGUAL_TERMS !== 'undefined') ? GH_BILINGUAL_TERMS : null;
+        if (!T) return dict;
+        var out = {};
+        for (var k in dict) {
+            if (!Object.prototype.hasOwnProperty.call(dict, k)) continue;
+            var v = dict[k];
+            out[k] = (typeof v === 'string' && T[k] !== undefined) ? T[k] : v;
+        }
+        return out;
+    }
 
     /* =========================== 全局配置常量 =========================== */
     const CONFIG = {
@@ -482,12 +500,12 @@
         return {
             currentPageType: pageType, // 当前页面类型
             currentPath: window.location.pathname, // 当前路径
-            titleStaticDict: pageDict.title?.static || {},
+            titleStaticDict: applyTermContrast(pageDict.title?.static || {}), // Fork: 术语对照化
             titleRegexpRules: pageDict.title?.regexp || [],
-            staticDict: { // 合并公共和页面特定的静态词典
+            staticDict: applyTermContrast({ // 合并公共和页面特定的静态词典（Fork: 术语对照化）
                 ...dict.public.static,
                 ...(pageDict.static || {})
-            },
+            }),
             regexpRules,
             // 与 regexpRules 一一对应的「匹配时必然出现的字面量」，用于跳过不可能命中的规则
             regexpPrefilters: regexpRules.map(([pattern]) => getRequiredLiteral(pattern)),
