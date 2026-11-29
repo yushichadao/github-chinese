@@ -9,7 +9,7 @@ Fork 自 [maboloshi/github-chinese](https://github.com/maboloshi/github-chinese)
 1. **译法清洗**：把港台式和不规范译法统一为内地译法，共清洗 570 处译文。
 2. **补全漏翻**：补充上游词库未覆盖的界面文案（顶部导航菜单、无障碍标签、登录/错误页、议题与拉取请求筛选控件、筛选下拉项、开发者设置页、设置页、悬停标签、Actions 菜单等），共 623 条，全部为纯中文，不再以括号展示英文原文。
 3. **修好时间翻译**：上游把 `time-regexp` 定义好了却从未接入主流程，`<relative-time>` 组件也只移除介词不翻译内容，导致相对时间和日期一直是英文。本分支接入时间正则、翻译组件 shadow DOM 与 title 属性，并加了短时补扫应对 React 异步渲染：现在 `6 hours ago` → 6 小时之前、`last week` → 上周、`Nov 29, 2026, 15:14 GMT+8` → 2026年11月29日, 15:14 GMT+8。
-4. **悬停标签（title）**：上游只翻译 BUTTON/A/SPAN 三个标签的 `title`，DIV/IMG/INPUT/LABEL 等元素的悬停提示（如「Star this repository」「Permalink…」）一直是英文。改为对所有元素统一翻译。
+4. **悬停标签（title）与图片标签（alt）**：上游只翻译 BUTTON/A/SPAN 三个标签的 `title`，DIV/IMG/INPUT/LABEL 等元素的悬停提示（如「Star this repository」「Permalink…」）一直是英文。改为对所有元素按 `getAttribute` 统一翻译；图片标签（img 的 alt，如 `GitHub stars`、`license GPL-3.0`、`version 1.2.3`、`language JavaScript`）用公式化翻译器处理——品牌名、语言名、版本号、数字原样保留，只翻关键词。
 5. **图片里的文字**：界面上有些英文是画在图片里的，DOM 替换碰不到。运行时改写图片本身：404 页插图的英文提示（矢量路径，viewBox 805×274）盖白底叠中文；shields.io 徽章用公式化翻译器处理——解码 camo/原始 URL 后，对 query 的 `label`/`message` 和路径式 `/badge/label-message-color` 两段文案统一做「URL 解码 → 归一化（大小写、复数、连字符/下划线）→ 词典 + 数字后缀规则」，因此 `Star`/`Stars`/`stars`、`Version`/`version`、`GreasyFork Installs`、`BACK_TO_TOP`、`pr_welcome` 等变体一并覆盖，版本号和颜色代码原样保留。未识别页面（如 404）回退到公共词典，页脚和搜索框也能翻。
 
 另加低频文本补扫，兜底菜单展开前后「隐藏→可见」导致遍历漏掉的悬停标签；所有属性翻译统一走 `getAttribute` 写回，避免 DOM 属性与真实属性不同步。

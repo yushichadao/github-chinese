@@ -466,7 +466,14 @@
         'contributor': '贡献者', 'contributing': '参与贡献',
         'release': '发行版', 'latest': '最新',
         'back to top': '返回顶部', 'pr welcome': '欢迎拉取请求',
-        'chat': '聊天', 'npm': 'npm', 'pypi': 'PyPI'
+        'chat': '聊天', 'npm': 'npm', 'pypi': 'PyPI',
+        // 图片标签（alt）与徽章常见词：星标/版本/编程语言/许可证等
+        'language': '语言', 'language name': '语言名', 'languages': '语言',
+        'top language': '主要语言', 'programming language': '编程语言',
+        'homepage': '主页', 'website': '网站', 'documentation': '文档',
+        'platform': '平台', 'operating system': '操作系统',
+        'stars': '星标', 'forks': '派生', 'watchers': '关注者',
+        'size': '大小', 'activity': '活跃度', 'status': '状态'
     };
 
     // 词典查找：先查原形，再试去尾 s（stars→star, issues→issue, installs→install）
@@ -496,6 +503,44 @@
             if (z) return prefix + z + nm[2];
         }
         return raw;
+    }
+
+    /* 图片标签（img 的 alt）翻译：形如 "GitHub stars" / "license GPL-3.0" /
+     * "version 1.2.3" / "language JavaScript" / "GreasyFork installs"。
+     * 这些是徽章图的文字说明，词库只有精确词条所以一直没翻。
+     * 严格限定为「关键词 + 修饰语」的短标签模式，避免误伤 "Chat with Copilot" 这类句子。
+     * 品牌名（GitHub/GreasyFork）、语言名（JavaScript）、版本号、数字原样保留。 */
+    function translateImageLabel(raw) {
+        if (!raw) return raw;
+        // 单词标签（如 "Stars"、"BACK_TO_TOP"）交给定段的徽章翻译器
+        if (raw.trim().split(/\s+/).length === 1) return translateBadgeText(raw);
+
+        // 模式一：<品牌> <关键词>  →  GitHub stars / GitHub forks / GreasyFork installs
+        const brand = /^(GitHub|GreasyFork|npm|PyPI|Docker|Travis|Codecov|Shields)\s+(.+)$/i.exec(raw);
+        if (brand) {
+            const zh = translateBadgeText(brand[2]);
+            if (zh !== brand[2]) return brand[1] + ' ' + zh;
+            return raw;
+        }
+
+        // 模式二：<关键词> <值>  →  license GPL-3.0 / version 1.2.3 / language JavaScript
+        const parts = raw.trim().split(/\s+/);
+        if (parts.length < 2 || parts.length > 4) return raw;
+        const keyZh = translateBadgeText(parts[0]);
+        if (keyZh === parts[0]) return raw; // 首词不是已知徽章关键词，放弃（保护普通句子）
+        // 「值」必须像徽章内容：数字/版本号（1.2.3、95%）、已知语言/许可证名、
+        // 或带数字连字符的标识（GPL-3.0）。普通英文词组（with Copilot / History）放弃。
+        const VALUES = /^(JavaScript|TypeScript|Python|Java|C\+\+|C#|Go|Rust|Ruby|PHP|Swift|Kotlin|Dart|Shell|HTML|CSS|Vue|React|Node|SQL|R|Lua|Perl|Scala|MIT|Apache|GPL|BSD|MPL|ISC|AGPL|LGPL|none|unknown)$/i;
+        const rest = parts.slice(1);
+        if (rest.length === 1) {
+            if (!/[\d.]/.test(rest[0]) && !VALUES.test(rest[0])) return raw;
+        } else {
+            // 多词值时，每段都得带数字/连字符标识，否则视为普通句子
+            if (!rest.every(p => /[\d\-]/.test(p))) return raw;
+        }
+        const hasOtherKey = rest.some(p => translateBadgeText(p) !== p);
+        if (hasOtherKey) return raw;
+        return keyZh + ' ' + rest.join(' ');
     }
 
     // 解码 camo 代理的 hex 尾部，拿到原始 URL（非 camo 直链返回 null）
@@ -571,6 +616,12 @@
     function sweepImages() {
         const imgs = document.querySelectorAll('img');
         for (const img of imgs) {
+            // 图片标签（alt）独立于图内文字处理；已因 src 处理过的图也要检查 alt
+            const alt = img.getAttribute && img.getAttribute('alt');
+            if (alt) {
+                const altZh = translateImageLabel(alt);
+                if (altZh && altZh !== alt) img.setAttribute('alt', altZh);
+            }
             if (imageSwept.has(img)) continue;
             const src = img.currentSrc || img.src || '';
             let changed = false;
@@ -1265,7 +1316,9 @@
             for (const a of ['title', 'alt', 'aria-label']) {
                 const v = node.getAttribute(a);
                 if (!v) continue;
-                const r = transText(v);
+                let r = transText(v);
+                // 图片标签（alt）里的徽章式短文案词库无精确词条，用公式化翻译器兜底
+                if (!r && a === 'alt') r = translateImageLabel(v);
                 if (r) node.setAttribute(a, r);
             }
         }
