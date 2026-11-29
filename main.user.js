@@ -613,12 +613,20 @@
         } catch (e) { return false; }
     }
 
+    /* Markdown 正文（README）里的图片是仓库作者的内容，其 alt 属于作者文字，
+     * 不属于 GitHub 界面文案，一律不翻译。图内文字（徽章 URL）的汉化不受此限制。 */
+    const MD_IMAGE_SCOPE = 'article.markdown-body, #translate-me, .markdown-body, [data-testid="markdown-body"]';
+    function isMarkdownImage(img) {
+        return !!(img && img.closest && img.closest(MD_IMAGE_SCOPE));
+    }
+
     function sweepImages() {
         const imgs = document.querySelectorAll('img');
         for (const img of imgs) {
             // 图片标签（alt）独立于图内文字处理；已因 src 处理过的图也要检查 alt
+            // 但 Markdown 正文里的图片 alt 是作者内容，跳过
             const alt = img.getAttribute && img.getAttribute('alt');
-            if (alt) {
+            if (alt && !isMarkdownImage(img)) {
                 const altZh = translateImageLabel(alt);
                 if (altZh && altZh !== alt) img.setAttribute('alt', altZh);
             }
@@ -1316,6 +1324,8 @@
             for (const a of ['title', 'alt', 'aria-label']) {
                 const v = node.getAttribute(a);
                 if (!v) continue;
+                // Markdown 正文里的图片 alt 是仓库作者内容，不翻译
+                if (a === 'alt' && isMarkdownImage(node)) continue;
                 let r = transText(v);
                 // 图片标签（alt）里的徽章式短文案词库无精确词条，用公式化翻译器兜底
                 if (!r && a === 'alt') r = translateImageLabel(v);
