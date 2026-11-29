@@ -10,12 +10,13 @@
 - `screenshots/`：1280×800 商店截图。
 - `promo-tile-920x680.png`：Chrome 网上应用店宣传小图。
 - `marquee-1400x560.png`：Chrome 网上应用店横幅图（可选）。
+- `edge/`：Edge 合作伙伴中心专用素材，含 300×300 图标、440×280 小宣传图、1400×560 大宣传图。
 
 安装包的正确位置是仓库根目录的 `github-chinese-extension.zip`，其内部结构为 manifest.json 在压缩包根目录，而不是 `browser-extension/` 子目录。该包由 `tools/package_extension.py` 生成，包含运行所需文件与 LICENSE，不含商店素材。
 
 ## 隐私政策托管
 
-隐私政策页面在 `docs/privacy-policy.html`。上架前需要在 GitHub 仓库的 Settings → Pages 中，把 Source 设为 `main` 分支的 `/docs` 目录并保存。保存后访问：
+隐私政策页面在 `docs/privacy-policy.html`。仓库没有 `main` 分支，GitHub Pages 实际配置为 `bilingual-contrast` 分支的 `/docs` 目录，已生效。访问地址为：
 
 https://yushichadao.github.io/github-chinese/privacy-policy.html
 
