@@ -1,0 +1,51 @@
+{
+  "manifest_version": 3,
+  "name": "GitHub 中文化 · 内地译法增强版",
+  "short_name": "GitHub 中文化",
+  "version": "1.9.4.6",
+  "description": "中文化 GitHub 界面，采用内地译法并补全未翻译词条。由油猴脚本 github-chinese-bilingual.user.js 打包，无需安装油猴。",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    },
+    "default_title": "GitHub 中文化设置"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": [
+    "storage",
+    "activeTab",
+    "notifications"
+  ],
+  "host_permissions": [
+    "https://github.com/*",
+    "https://skills.github.com/*",
+    "https://gist.github.com/*",
+    "https://education.github.com/*",
+    "https://www.githubstatus.com/*",
+    "https://fanyi.iflyrec.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://github.com/*",
+        "https://skills.github.com/*",
+        "https://gist.github.com/*",
+        "https://education.github.com/*",
+        "https://www.githubstatus.com/*"
+      ],
+      "js": ["gm-shim.js", "github-chinese-bilingual.user.js"],
+      "run_at": "document_start",
+      "all_frames": false
+    }
+  ]
+}

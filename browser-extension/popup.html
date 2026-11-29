@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>GitHub 中文化</title>
+  <style>
+    body { width: 300px; margin: 0; font-family: -apple-system, "Microsoft YaHei", sans-serif; color: #1f2328; }
+    header { padding: 14px 16px; background: #24292f; color: #fff; }
+    header h1 { margin: 0; font-size: 15px; font-weight: 600; }
+    header p { margin: 4px 0 0; font-size: 11px; color: #adb7c2; }
+    .list { padding: 8px 0; }
+    .item { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; cursor: pointer; font-size: 13px; }
+    .item:hover { background: #f3f4f6; }
+    .empty { padding: 20px 16px; color: #656d76; font-size: 12px; text-align: center; }
+    footer { padding: 10px 16px; border-top: 1px solid #d0d7de; font-size: 11px; color: #656d76; }
+    a { color: #0969da; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>GitHub 中文化 · 内地译法</h1>
+    <p>扩展已启用，打开任意 GitHub 页面自动汉化</p>
+  </header>
+  <div class="list" id="menu-list"><div class="empty">当前页面没有可用菜单<br>（请在 GitHub 页面上打开）</div></div>
+  <footer>
+    词库与译法基于
+    <a href="https://github.com/yushichadao/github-chinese" target="_blank">github-chinese</a>
+    · v1.9.4.6
+  </footer>
+  <script src="popup.js"></script>
+</body>
+</html>
