@@ -73,7 +73,7 @@
             childList: true,
             subtree: true,
             characterData: true,
-            attributeFilter: ['value', 'placeholder', 'aria-label', 'data-confirm']
+            attributeFilter: ['value', 'placeholder', 'aria-label', 'title', 'data-confirm']
         },
         TRANS_ENGINES: { // 翻译引擎配置
             iflyrec: {
@@ -431,6 +431,44 @@
         if (pageConfig.currentPageType !== 'repository' || typeof PerformanceObserver !== 'function') {
             safe(mountDescButton, '描述翻译')();
         }
+        safe(startTimeSweeper, '时间补扫')();
+    }
+
+    /**
+     * Fork: <relative-time> 由 React 异步挂载、shadow DOM 延迟渲染，
+     * 且 Turbo 快照可能 cloneNode 导致逐元素观察器丢失。
+     * 用短时定时器全局补扫所有时间元素，翻过的用 WeakSet 标记避免重复开销。
+     */
+    let timeSweepTimer = null;
+    const timeSweptElements = new WeakSet();
+    function sweepTimeElements() {
+        const els = document.querySelectorAll('relative-time');
+        for (const el of els) {
+            if (timeSweptElements.has(el)) continue;
+            const title = el.getAttribute && el.getAttribute('title');
+            const shadowText = el.shadowRoot ? el.shadowRoot.textContent : '';
+            const hasEnglish = (title && /[A-Za-z]{3}/.test(title)) ||
+                               (shadowText && /[A-Za-z]{3}/.test(shadowText));
+            if (!hasEnglish) continue;
+            if (el.shadowRoot) transTimeElement(el.shadowRoot);
+            transTimeElementTitle(el);
+            // 翻译成功后标记；若 shadow 仍为空则下次再试（不标记）
+            const nowTitle = el.getAttribute('title') || '';
+            const nowShadow = el.shadowRoot ? el.shadowRoot.textContent : '';
+            if (!/[A-Za-z]{3}/.test(nowTitle) && (!nowShadow || !/[A-Za-z]{3}/.test(nowShadow))) {
+                timeSweptElements.add(el);
+            }
+        }
+    }
+    function startTimeSweeper() {
+        if (timeSweepTimer) clearInterval(timeSweepTimer);
+        let ticks = 0;
+        timeSweepTimer = setInterval(() => {
+            safe(sweepTimeElements, '时间补扫执行')();
+            ticks += 1;
+            if (ticks >= 24) { clearInterval(timeSweepTimer); timeSweepTimer = null; } // 约 24 秒后停止
+        }, 1000);
+        sweepTimeElements(); // 立即扫一次
     }
 
     /**
@@ -499,7 +537,15 @@
 
         const regexpRules = [ // 合并公共和页面特定的正则规则
             ...(pageDict.regexp || []),
-            ...(dict.public.regexp || [])
+            ...(dict.public.regexp || []),
+            // Fork: 上游定义了 time-regexp 却从未接入主流程，导致相对时间与日期不翻译。
+            // 这组是全局时间格式规则（"6 hours ago"、"last week"、"Nov 29, 2026" 等），
+            // 追加在末尾，优先级低于业务规则，避免误伤。
+            ...(dict.public['time-regexp'] || []),
+            // Fork: 首页动态的星标增长统计（"123 new stars this week"）
+            [/(\d+) new stars this week/, '本周新增 $1 个星标'],
+            [/(\d+) stars today/, '今日新增 $1 个星标'],
+            [/(\d+) new stars (?:this|last) week/, '本周新增 $1 个星标']
         ];
         return {
             currentPageType: pageType, // 当前页面类型
@@ -932,7 +978,20 @@
         // 按标签分派；只有需要继续检查 tooltipped 的分支才走到末尾
         switch (node.tagName) {
             case "RELATIVE-TIME": { // 相对时间元素
-                if (node.shadowRoot) transTimeElement(node.shadowRoot);
+                if (node.shadowRoot) {
+                    transTimeElement(node.shadowRoot);
+                    // Fork: shadow DOM 内容是异步渲染的，首次遍历时往往还是空的。
+                    // 挂一个观察器，等文本出现/变化后再翻译，只挂一次。
+                    if (!node.__ghTimeShadowObserved) {
+                        node.__ghTimeShadowObserved = true;
+                        try {
+                            const obs = new MutationObserver(() => transTimeElement(node.shadowRoot));
+                            obs.observe(node.shadowRoot, { childList: true, subtree: true, characterData: true });
+                            transTimeElement(node.shadowRoot); // 再试一次，覆盖刚渲染的情况
+                        } catch (e) { /* shadow 不可观察时忽略 */ }
+                    }
+                }
+                transTimeElementTitle(node); // Fork: 翻译 title 属性里的完整日期
                 return;
             }
 
@@ -981,6 +1040,11 @@
                 break;
         }
 
+        // Fork: GitHub 新版 UI 的按钮普遍用 aria-label 而没有 tooltipped 类，
+        // 上游只对 tooltipped 元素翻译 ariaLabel，导致「关闭导航菜单」等按钮提示一直是英文。
+        // 对所有元素统一翻译 ariaLabel；无该属性的元素会在 transElementAttr 内直接跳过。
+        transElementAttrs(node, 'ariaLabel');
+
         // 带有 tooltipped 样式的元素
         if (typeof node.className === 'string' && node.className.includes('tooltipped')) {
             transElementAttrs(node, 'ariaLabel');
@@ -1022,11 +1086,35 @@
         // 获取时间文本
         const text = element.textContent;
         if (!text) return;
-        // 移除时间文本中的"on"
-        const result = text.replace(/\bon\s+/gi, (match, offset) => offset === 0 ? " " : "");
+        // Fork: 上游只移除 "on" 介词，从未用 time-regexp 翻译时间内容，
+        // 导致 relative-time 的 shadow DOM（"2 weeks ago"）一直是英文。
+        // 这里用接入好的 regexpRules（含 time-regexp）逐条翻译文本。
+        let result = text.replace(/\bon\s+/gi, (match, offset) => offset === 0 ? " " : "");
+        if (State.pageConfig) {
+            const rules = State.pageConfig.regexpRules || [];
+            for (const [pattern, replacement] of rules) {
+                const next = result.replace(pattern, replacement);
+                if (next !== result) result = next;
+            }
+        }
         if (result !== text) {
             element.textContent = result; // 应用翻译
         }
+    }
+
+    /**
+     * Fork: 翻译 <relative-time> 宿主元素的 title 属性（如 "Nov 15, 2026, 13:45 GMT+8"）。
+     * 上游 handleElementNode 的 RELATIVE-TIME 分支只处理 shadowRoot，漏掉了 title。
+     */
+    function transTimeElementTitle(node) {
+        const title = node.getAttribute && node.getAttribute('title');
+        if (!title || !State.pageConfig) return;
+        let result = title;
+        for (const [pattern, replacement] of State.pageConfig.regexpRules || []) {
+            const next = result.replace(pattern, replacement);
+            if (next !== result) result = next;
+        }
+        if (result !== title) node.setAttribute('title', result);
     }
 
     /**

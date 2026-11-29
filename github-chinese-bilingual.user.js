@@ -261,7 +261,154 @@ var GH_BILINGUAL_TERMS = {
   "state": "状态",
   "Visible": "可见",
   "Hidden": "隐藏",
-  "Build": "构建"
+  "Build": "构建",
+  "Close": "关闭",
+  "Dismiss": "忽略",
+  "Dismiss this message": "忽略此消息",
+  "Global navigation menu": "全局导航菜单",
+  "Homepage": "首页",
+  "GitHub Homepage": "GitHub 首页",
+  "Breadcrumbs": "面包屑导航",
+  "Footer": "页脚",
+  "Products": "产品",
+  "Developers": "开发者",
+  "Explore Blog": "探索博客",
+  "Explore CI/CD": "探索 CI/CD",
+  "Explore Code review": "探索代码审查",
+  "Explore GitHub Actions": "探索 GitHub Actions",
+  "Blog": "博客",
+  "All Features": "全部功能",
+  "CI/CD and automation": "CI/CD 与自动化",
+  "Code review": "代码审查",
+  "Code Security": "代码安全",
+  "Cloud development environments": "云端开发环境",
+  "Community Forum": "社区论坛",
+  "Company": "公司",
+  "Integrations": "集成",
+  "Advertising": "广告",
+  "Analytics": "分析",
+  "Add-ons": "附加组件",
+  "Support": "支持",
+  "Social Media": "社交媒体",
+  "Software": "软件",
+  "Team": "团队",
+  "Docs": "文档",
+  "Manage cookie preferences": "管理 Cookie 偏好设置",
+  "Select language": "选择语言",
+  "Deutsch": "德语",
+  "Español (América Latina)": "西班牙语（拉丁美洲）",
+  "Français": "法语",
+  "Português (Brasil)": "葡萄牙语（巴西）",
+  "繁體中文": "繁体中文",
+  "日本語": "日语",
+  "한국어": "韩语",
+  "Russian": "俄语",
+  "Search issues": "搜索议题",
+  "Search pull requests": "搜索拉取请求",
+  "Search suggestions": "搜索建议",
+  "Suggestions": "建议",
+  "Filter by assignee": "按负责人筛选",
+  "Filter by assignees": "按负责人筛选",
+  "Filter by author": "按作者筛选",
+  "Filter by issue type": "按议题类型筛选",
+  "Filter by label": "按标签筛选",
+  "Filter by labels": "按标签筛选",
+  "Filter by milestones": "按里程碑筛选",
+  "Filter by projects": "按项目筛选",
+  "Filter by reviews": "按审查筛选",
+  "Filter by user": "按用户筛选",
+  "Sort by": "排序方式",
+  "Sort…": "排序…",
+  "Reset all": "重置全部",
+  "Order": "顺序",
+  "State": "状态",
+  "Open": "开放",
+  "open": "开放",
+  "Closed": "已关闭",
+  "Required": "必填",
+  "Other": "其他",
+  "Important": "重要",
+  "Warning": "警告",
+  "Tip": "提示",
+  "Note": "备注",
+  "Assigned to me": "分配给我",
+  "Created by me": "由我创建",
+  "Mentioned": "提及我的",
+  "Issues with no labels": "无标签的议题",
+  "Issue Type results": "议题类型结果",
+  "Label results": "标签结果",
+  "Milestone results": "里程碑结果",
+  "User results": "用户结果",
+  "Repository actions": "仓库操作",
+  "Recent activity": "最近活动",
+  "Last commit date": "最后提交日期",
+  "Last commit message": "最后提交信息",
+  "Select a branch": "选择分支",
+  "Main": "主分支",
+  "Outline": "大纲",
+  "Back to reference 1": "返回引用 1",
+  "Permalink: TOC": "固定链接：目录",
+  "Repository hosting, code review, and collaboration": "仓库托管、代码审查与协作",
+  "Quality analysis, fixes, and enforcement": "质量分析、修复与强制检查",
+  "Secret Protection": "密钥保护",
+  "Secret scanning and leak prevention": "密钥扫描与泄漏防护",
+  "Build with Copilot": "使用 Copilot 构建",
+  "Approve and merge": "批准并合并",
+  "Review changes": "审查更改",
+  "Save changes": "保存更改",
+  "Check the results": "查看结果",
+  "Direct the fix": "直接修复",
+  "Remote URL selector": "远程 URL 选择器",
+  "Copy URL to clipboard": "复制 URL 到剪贴板",
+  "Create": "创建",
+  "Clone with HTTPS": "使用 HTTPS 克隆",
+  "Clone with GitHub CLI": "使用 GitHub CLI 克隆",
+  "GitHub CLI": "GitHub CLI",
+  "Local": "本地",
+  "Enable JavaScript to use your passkey.": "启用 JavaScript 以使用通行密钥。",
+  "To login using passkeys, ensure that JavaScript is enabled in your browser.": "要使用通行密钥登录，请确保在浏览器中启用了 JavaScript。",
+  "Webauthn isn't supported. Use a different browser or device to use your passkey.": "不支持 WebAuthn。请使用其他浏览器或设备来使用通行密钥。",
+  "Sign up for GitHub": "注册 GitHub",
+  "You must be signed in to change notification settings": "您必须登录才能更改通知设置",
+  "Pause video": "暂停视频",
+  "Play the product walkthrough": "播放产品演示",
+  "Product walkthrough chapters": "产品演示章节",
+  "Next chapter": "下一章",
+  "Previous chapter": "上一章",
+  "See it shipped": "查看发布成果",
+  "Join the world's": "加入全球",
+  "largest developer community": "最大的开发者社区",
+  "developers building on GitHub": "在 GitHub 上构建的开发者",
+  "Stay": "保持关注",
+  "app.)": "）",
+  "Via（Android）": "通过（Android）",
+  "Secure": "安全",
+  "Change the": "更改",
+  "Bug": "错误",
+  "BUG": "错误",
+  "Feature": "功能",
+  "Footnotes": "脚注",
+  "Ref type": "引用类型",
+  "Go to testimonial 1": "查看评价 1",
+  "Go to testimonial 2": "查看评价 2",
+  "Go to testimonial 3": "查看评价 3",
+  "Go to testimonial 4": "查看评价 4",
+  "Go to testimonial 5": "查看评价 5",
+  "Testimonial 1 of 5": "评价 1 / 5",
+  "Testimonial 2 of 5": "评价 2 / 5",
+  "Testimonial 3 of 5": "评价 3 / 5",
+  "Testimonial 4 of 5": "评价 4 / 5",
+  "Testimonial 5 of 5": "评价 5 / 5",
+  "Software still starts  with you": "软件仍然由您开启",
+  "AI coding agent for tasks, projects, and automated work": "面向任务、项目和自动化工作的 AI 编码智能体",
+  "The event for developers, by developers, about developers – talks, workshops, and what's next for GitHub.": "面向开发者、由开发者打造、关于开发者的活动——演讲、工作坊以及 GitHub 的未来展望。",
+  "Accessibilities": "无障碍",
+  "accessibility": "无障碍",
+  "Author": "作者",
+  "author:": "作者：",
+  "TOC": "目录",
+  "commits by": "提交者：",
+  "Repobeats analytics image": "Repobeats 分析图片"
 };
 
 
@@ -31953,7 +32100,7 @@ defineI18nPage(I18N["zh-CN"], "repository/agents", () => ({
             childList: true,
             subtree: true,
             characterData: true,
-            attributeFilter: ['value', 'placeholder', 'aria-label', 'data-confirm']
+            attributeFilter: ['value', 'placeholder', 'aria-label', 'title', 'data-confirm']
         },
         TRANS_ENGINES: { // 翻译引擎配置
             iflyrec: {
@@ -32311,6 +32458,44 @@ defineI18nPage(I18N["zh-CN"], "repository/agents", () => ({
         if (pageConfig.currentPageType !== 'repository' || typeof PerformanceObserver !== 'function') {
             safe(mountDescButton, '描述翻译')();
         }
+        safe(startTimeSweeper, '时间补扫')();
+    }
+
+    /**
+     * Fork: <relative-time> 由 React 异步挂载、shadow DOM 延迟渲染，
+     * 且 Turbo 快照可能 cloneNode 导致逐元素观察器丢失。
+     * 用短时定时器全局补扫所有时间元素，翻过的用 WeakSet 标记避免重复开销。
+     */
+    let timeSweepTimer = null;
+    const timeSweptElements = new WeakSet();
+    function sweepTimeElements() {
+        const els = document.querySelectorAll('relative-time');
+        for (const el of els) {
+            if (timeSweptElements.has(el)) continue;
+            const title = el.getAttribute && el.getAttribute('title');
+            const shadowText = el.shadowRoot ? el.shadowRoot.textContent : '';
+            const hasEnglish = (title && /[A-Za-z]{3}/.test(title)) ||
+                               (shadowText && /[A-Za-z]{3}/.test(shadowText));
+            if (!hasEnglish) continue;
+            if (el.shadowRoot) transTimeElement(el.shadowRoot);
+            transTimeElementTitle(el);
+            // 翻译成功后标记；若 shadow 仍为空则下次再试（不标记）
+            const nowTitle = el.getAttribute('title') || '';
+            const nowShadow = el.shadowRoot ? el.shadowRoot.textContent : '';
+            if (!/[A-Za-z]{3}/.test(nowTitle) && (!nowShadow || !/[A-Za-z]{3}/.test(nowShadow))) {
+                timeSweptElements.add(el);
+            }
+        }
+    }
+    function startTimeSweeper() {
+        if (timeSweepTimer) clearInterval(timeSweepTimer);
+        let ticks = 0;
+        timeSweepTimer = setInterval(() => {
+            safe(sweepTimeElements, '时间补扫执行')();
+            ticks += 1;
+            if (ticks >= 24) { clearInterval(timeSweepTimer); timeSweepTimer = null; } // 约 24 秒后停止
+        }, 1000);
+        sweepTimeElements(); // 立即扫一次
     }
 
     /**
@@ -32379,7 +32564,15 @@ defineI18nPage(I18N["zh-CN"], "repository/agents", () => ({
 
         const regexpRules = [ // 合并公共和页面特定的正则规则
             ...(pageDict.regexp || []),
-            ...(dict.public.regexp || [])
+            ...(dict.public.regexp || []),
+            // Fork: 上游定义了 time-regexp 却从未接入主流程，导致相对时间与日期不翻译。
+            // 这组是全局时间格式规则（"6 hours ago"、"last week"、"Nov 29, 2026" 等），
+            // 追加在末尾，优先级低于业务规则，避免误伤。
+            ...(dict.public['time-regexp'] || []),
+            // Fork: 首页动态的星标增长统计（"123 new stars this week"）
+            [/(\d+) new stars this week/, '本周新增 $1 个星标'],
+            [/(\d+) stars today/, '今日新增 $1 个星标'],
+            [/(\d+) new stars (?:this|last) week/, '本周新增 $1 个星标']
         ];
         return {
             currentPageType: pageType, // 当前页面类型
@@ -32812,7 +33005,20 @@ defineI18nPage(I18N["zh-CN"], "repository/agents", () => ({
         // 按标签分派；只有需要继续检查 tooltipped 的分支才走到末尾
         switch (node.tagName) {
             case "RELATIVE-TIME": { // 相对时间元素
-                if (node.shadowRoot) transTimeElement(node.shadowRoot);
+                if (node.shadowRoot) {
+                    transTimeElement(node.shadowRoot);
+                    // Fork: shadow DOM 内容是异步渲染的，首次遍历时往往还是空的。
+                    // 挂一个观察器，等文本出现/变化后再翻译，只挂一次。
+                    if (!node.__ghTimeShadowObserved) {
+                        node.__ghTimeShadowObserved = true;
+                        try {
+                            const obs = new MutationObserver(() => transTimeElement(node.shadowRoot));
+                            obs.observe(node.shadowRoot, { childList: true, subtree: true, characterData: true });
+                            transTimeElement(node.shadowRoot); // 再试一次，覆盖刚渲染的情况
+                        } catch (e) { /* shadow 不可观察时忽略 */ }
+                    }
+                }
+                transTimeElementTitle(node); // Fork: 翻译 title 属性里的完整日期
                 return;
             }
 
@@ -32861,6 +33067,11 @@ defineI18nPage(I18N["zh-CN"], "repository/agents", () => ({
                 break;
         }
 
+        // Fork: GitHub 新版 UI 的按钮普遍用 aria-label 而没有 tooltipped 类，
+        // 上游只对 tooltipped 元素翻译 ariaLabel，导致「关闭导航菜单」等按钮提示一直是英文。
+        // 对所有元素统一翻译 ariaLabel；无该属性的元素会在 transElementAttr 内直接跳过。
+        transElementAttrs(node, 'ariaLabel');
+
         // 带有 tooltipped 样式的元素
         if (typeof node.className === 'string' && node.className.includes('tooltipped')) {
             transElementAttrs(node, 'ariaLabel');
@@ -32902,11 +33113,35 @@ defineI18nPage(I18N["zh-CN"], "repository/agents", () => ({
         // 获取时间文本
         const text = element.textContent;
         if (!text) return;
-        // 移除时间文本中的"on"
-        const result = text.replace(/\bon\s+/gi, (match, offset) => offset === 0 ? " " : "");
+        // Fork: 上游只移除 "on" 介词，从未用 time-regexp 翻译时间内容，
+        // 导致 relative-time 的 shadow DOM（"2 weeks ago"）一直是英文。
+        // 这里用接入好的 regexpRules（含 time-regexp）逐条翻译文本。
+        let result = text.replace(/\bon\s+/gi, (match, offset) => offset === 0 ? " " : "");
+        if (State.pageConfig) {
+            const rules = State.pageConfig.regexpRules || [];
+            for (const [pattern, replacement] of rules) {
+                const next = result.replace(pattern, replacement);
+                if (next !== result) result = next;
+            }
+        }
         if (result !== text) {
             element.textContent = result; // 应用翻译
         }
+    }
+
+    /**
+     * Fork: 翻译 <relative-time> 宿主元素的 title 属性（如 "Nov 15, 2026, 13:45 GMT+8"）。
+     * 上游 handleElementNode 的 RELATIVE-TIME 分支只处理 shadowRoot，漏掉了 title。
+     */
+    function transTimeElementTitle(node) {
+        const title = node.getAttribute && node.getAttribute('title');
+        if (!title || !State.pageConfig) return;
+        let result = title;
+        for (const [pattern, replacement] of State.pageConfig.regexpRules || []) {
+            const next = result.replace(pattern, replacement);
+            if (next !== result) result = next;
+        }
+        if (result !== title) node.setAttribute('title', result);
     }
 
     /**
