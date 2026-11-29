@@ -446,7 +446,209 @@ var GH_BILINGUAL_TERMS = {
   "Social accounts": "社交账号",
   "Profile picture": "个人头像",
   "Name": "名称",
-  "Skip to content": "跳到正文"
+  "Skip to content": "跳到正文",
+  "Open menu": "打开菜单",
+  "Open user navigation menu": "打开用户导航菜单",
+  "Close menu": "关闭菜单",
+  "Reload": "重新加载",
+  "Menu": "菜单",
+  "Settings menu": "设置菜单",
+  "User settings": "用户设置",
+  "Application settings": "应用设置",
+  "Show more options": "显示更多选项",
+  "More options": "更多选项",
+  "Chat with Copilot": "与 Copilot 聊天",
+  "Create new...": "新建…",
+  "All repositories": "所有仓库",
+  "Developer Settings": "开发者设置",
+  "Developer settings": "开发者设置",
+  "GitHub Apps": "GitHub 应用",
+  "OAuth Apps": "OAuth 应用",
+  "Personal access tokens": "个人访问令牌",
+  "Fine-grained tokens": "细粒度令牌",
+  "Tokens (classic)": "令牌（经典）",
+  "Personal access tokens (classic)": "个人访问令牌（经典）",
+  "Generate new token": "生成新令牌",
+  "Generate new token (classic)": "生成新令牌（经典）",
+  "Fine-grained, repo-scoped": "细粒度，限定仓库范围",
+  "For general use": "通用用途",
+  "View documentation": "查看文档",
+  "New OAuth app": "新建 OAuth 应用",
+  "New GitHub App": "新建 GitHub 应用",
+  "No OAuth apps": "暂无 OAuth 应用",
+  "No GitHub Apps": "暂无 GitHub 应用",
+  "OAuth apps are used to access the GitHub API. Read the docs to find out more.": "OAuth 应用用于访问 GitHub API。阅读文档了解更多。",
+  "Want to build something that integrates with and extends GitHub? Register a new GitHub App to get started developing on the GitHub API.": "想构建与 GitHub 集成或扩展 GitHub 的应用？注册一个新的 GitHub 应用即可开始使用 GitHub API 开发。",
+  "Installed GitHub Apps": "已安装的 GitHub 应用",
+  "Authorized GitHub Apps": "已授权的 GitHub 应用",
+  "Authorized OAuth Apps": "已授权的 OAuth 应用",
+  "Revoke": "撤销",
+  "Revoke all": "全部撤销",
+  "Are you sure you want to revoke access for all applications?": "确定要撤销所有应用的访问权限吗？",
+  "Are you sure you want to revoke authorization?": "确定要撤销授权吗？",
+  "all third-party": "所有第三方",
+  "Any SSH keys created on your behalf by applications will also be deleted.": "应用代你创建的 SSH 密钥也将被删除。",
+  "Type your username to confirm.": "输入你的用户名以确认。",
+  "I understand, revoke access for everything": "我已知晓，撤销所有访问权限",
+  "I understand, revoke access": "我已知晓，撤销访问权限",
+  "Revoking will deny future access to your account": "撤销后这些应用将无法再访问你的账户",
+  "Sort": "排序",
+  "Recently used": "最近使用",
+  "Least recently used": "最少使用",
+  "Report abuse": "举报滥用行为",
+  "Report Abuse": "举报滥用行为",
+  "Report Cloudflare": "举报 Cloudflare",
+  "Report CodeBuddy": "举报 CodeBuddy",
+  "Report Cursor": "举报 Cursor",
+  "Report Git Credential Manager": "举报 Git Credential Manager",
+  "Report GitHub CLI": "举报 GitHub CLI",
+  "Report Gitkraken": "举报 Gitkraken",
+  "Report Ollama": "举报 Ollama",
+  "Report Visual Studio": "举报 Visual Studio",
+  "Report Visual Studio Code": "举报 Visual Studio Code",
+  "Delete": "删除",
+  "Confirm token deletion": "确认删除令牌",
+  "Are you sure you want to delete this token?": "确定要删除此令牌吗？",
+  "Any applications or scripts using this token will no longer be able to access the GitHub API. You cannot undo this action.": "使用此令牌的应用或脚本将无法再访问 GitHub API。此操作无法撤销。",
+  "I understand, delete this token": "我已知晓，删除此令牌",
+  "This token has no expiration date": "此令牌没有过期时间",
+  "Never used": "从未使用",
+  "Full control of private repositories": "完全控制私有仓库",
+  "Update github action workflows": "更新 GitHub Actions 工作流",
+  "authenticate to the API over Basic Authentication": "通过基本身份验证访问 API",
+  "Access": "访问权限",
+  "AI usage": "AI 使用情况",
+  "Additional billing details": "其他账单详情",
+  "Blocked users": "已屏蔽的用户",
+  "Budgets and alerts": "预算与提醒",
+  "Code review limits": "代码审查限制",
+  "Code security": "代码安全",
+  "Code, planning, and automation": "代码、计划与自动化",
+  "Education benefits": "教育优惠",
+  "Features": "功能",
+  "Cloud": "云端",
+  "Issue fields": "议题字段",
+  "Issue types": "议题类型",
+  "Licensing": "许可",
+  "Overview": "概览",
+  "Payment history": "付款历史",
+  "Payment information": "付款信息",
+  "Saved replies": "已保存的回复",
+  "Scheduled reminders": "定时提醒",
+  "Security log": "安全日志",
+  "Sponsorship log": "赞助日志",
+  "Applications": "应用",
+  "Usage": "使用情况",
+  "Interaction limits": "互动限制",
+  "Footer navigation": "页脚导航",
+  "Terms": "条款",
+  "Privacy": "隐私",
+  "Status": "状态",
+  "Community": "社区",
+  "Contact": "联系",
+  "Manage cookies": "管理 Cookie",
+  "Do not share my personal information": "不要分享我的个人信息",
+  "(g then d)": "（g 然后 d）",
+  "(g then i)": "（g 然后 i）",
+  "(g then p)": "（g 然后 p）",
+  "Authored by me": "我创建的",
+  "Involves me": "与我相关",
+  "Create gist": "创建 Gist",
+  "Create new gist": "新建 Gist",
+  "Gist description": "Gist 描述",
+  "Gist Homepage": "Gist 首页",
+  "Select a type of Gist": "选择 Gist 类型",
+  "Enter file contents here": "在此输入文件内容",
+  "Dashboard menu": "仪表盘菜单",
+  "Dashboard preview options": "仪表盘预览选项",
+  "Site navigation": "站点导航",
+  "Explore navigation": "探索导航",
+  "Marketplace navigation": "市场导航",
+  "Pull requests navigation": "拉取请求导航",
+  "Open Marketplace categories": "打开市场分类",
+  "Marketplace categories": "市场分类",
+  "View recommended or recent marketplace listings": "查看推荐或最近的市场列表",
+  "Edit repository metadata": "编辑仓库元数据",
+  "Social account": "社交账号",
+  "Time zone": "时区",
+  "Review requests": "审查请求",
+  "Search for apps and actions": "搜索应用和操作",
+  "Select repositories to attach to conversation": "选择要附加到对话的仓库",
+  "Loading content...": "正在加载内容…",
+  "Optimized for: Balance": "优化目标：平衡",
+  "Star this repository": "为这个仓库加星标",
+  "Star this topic": "为这个主题加星标",
+  "Starred, click to unstar this repository": "已加星标，点击取消",
+  "Starred, click to unstar this topic": "已加星标，点击取消",
+  "Got it": "知道了",
+  "Try again.": "重试。",
+  "Uh oh!": "哎呀！",
+  "Sorry, something went wrong.": "抱歉，出了点问题。",
+  "Unable to load issues, try again later.": "无法加载议题，请稍后重试。",
+  "Unable to load this preview, sorry.": "无法加载此预览，抱歉。",
+  "No changes to display.": "没有可显示的更改。",
+  "Issue creation is restricted in this repository": "此仓库限制了议题创建",
+  "Chat commands": "聊天命令",
+  "Close user navigation menu": "关闭用户导航菜单",
+  "Choose a GitHub Copilot app download": "选择 GitHub Copilot 应用下载",
+  "Download for Windows": "下载 Windows 版",
+  "Star History Chart": "星标历史图表",
+  "These results are generated by GitHub computers": "这些结果由 GitHub 自动生成",
+  "This is a recommendation by GitHub staff": "这是 GitHub 官方推荐",
+  "The End": "完",
+  "Type or choose a language": "输入或选择语言",
+  "Type or choose a spoken language": "输入或选择口语语言",
+  "View options": "查看选项",
+  "Collapse": "收起",
+  "Expand": "展开",
+  "Loading": "加载中",
+  "Pin to your profile": "固定到你的个人信息页",
+  " repository": " 仓库",
+  " topic": " 主题",
+  "Try Enterprise": "试用企业版",
+  "Front end": "前端",
+  "Day of Week": "星期",
+  "Contribution Graph": "贡献图",
+  "Skip to contributions year list": "跳到贡献年份列表",
+  "Add this repository to a list": "将此仓库添加到列表",
+  "Review code and manage pull requests": "审查代码并管理拉取请求",
+  "Code quality": "代码质量",
+  "Project management": "项目管理",
+  "Star Awesome Lists": "为 Awesome Lists 加星标",
+  "Unstar Awesome Lists": "取消 Awesome Lists 的星标",
+  "Star Node.js": "为 Node.js 加星标",
+  "Unstar Node.js": "取消 Node.js 的星标",
+  "Star React": "为 React 加星标",
+  "Unstar React": "取消 React 的星标",
+  "High contributions.": "贡献很多。",
+  "Low contributions.": "贡献较少。",
+  "No contributions.": "暂无贡献。",
+  "Medium-high contributions.": "贡献较多。",
+  "Medium-low contributions.": "贡献较少。",
+  "Error loading repositories": "加载仓库时出错",
+  "Use Control+Shift+m to toggle the tab key moving focus.": "使用 Control+Shift+m 切换 Tab 键移动焦点。",
+  "Actions": "操作",
+  "Workflows aren’t being run on this forked repository": "此分叉仓库未运行工作流",
+  "All workflows": "所有工作流",
+  "No workflows found": "未找到工作流",
+  "Caches": "缓存",
+  "Attestations": "证明",
+  "Runners": "运行器",
+  "Lockfile": "锁文件",
+  "Usage metrics": "用量指标",
+  "Performance metrics": "性能指标",
+  "Open Actions": "打开操作",
+  "Runner type navigation": "运行器类型导航",
+  "GitHub-hosted runners list": "GitHub 托管运行器列表",
+  "More Runner list item actions": "更多运行器列表项操作",
+  "More Runner actions": "更多运行器操作",
+  "Management": "管理",
+  "Runner type": "运行器类型",
+  "Larger GitHub-hosted runners. More information available below.": "更大型的 GitHub 托管运行器。更多信息见下方。",
+  "Standard GitHub-hosted runners. More information available below.": "标准 GitHub 托管运行器。更多信息见下方。",
+  "GitHub Actions": "GitHub 操作",
+  "workflows": "工作流",
+  "404 “This is not the web page you are looking for”": "404“这里没有你要找的网页”"
 };
 
 
@@ -32138,7 +32340,7 @@ defineI18nPage(I18N["zh-CN"], "repository/agents", () => ({
             childList: true,
             subtree: true,
             characterData: true,
-            attributeFilter: ['value', 'placeholder', 'aria-label', 'title', 'data-confirm']
+            attributeFilter: ['value', 'placeholder', 'aria-label', 'title', 'alt', 'data-confirm']
         },
         TRANS_ENGINES: { // 翻译引擎配置
             iflyrec: {
@@ -32480,6 +32682,9 @@ defineI18nPage(I18N["zh-CN"], "repository/agents", () => ({
         const preAttached = State.observedBody === document.body && !!State.mutationObserver;
         if (!preAttached) setupMutationObserver();
 
+        // Fork: 图片补扫不依赖页面配置（404 等页面可能没有配置），先启动
+        safe(startImageSweeper, '图片补扫')();
+
         const pageConfig = State.pageConfig;
         if (!pageConfig) return;
 
@@ -32497,6 +32702,164 @@ defineI18nPage(I18N["zh-CN"], "repository/agents", () => ({
             safe(mountDescButton, '描述翻译')();
         }
         safe(startTimeSweeper, '时间补扫')();
+        safe(startTextSweeper, '文本补扫')();
+    }
+
+    /* ==================== Fork: 图片内文字汉化 ====================
+     * GitHub 部分界面文案是画在图片里的，DOM 文本替换碰不到：
+     *  1) 404 页的插图是 data URI SVG，"This is not the web page…" 是矢量路径；
+     *  2) 仓库 README 的 shields.io 徽章（Star/Fork/Issue/License…）文字在 URL 的 label 参数里。
+     * 这两类都在运行时改写图片本身，翻译成内地中文。
+     * ================================================================ */
+    const imageSwept = new WeakSet();
+
+    /* 徽章文案公式化翻译 —— 不依赖大小写敏感的硬编码 key。
+     * shields.io 徽章的英文出现在两处：
+     *   A) query：?label=Star / ?message=passing
+     *   B) path ：/badge/version-1.2.3-blue（label-message-color，末段颜色不翻）
+     * 两段文案都走同一条流水线：URL 解码 → 归一化 → 词典 + 复数规则 + 数字后缀规则。
+     * 这样 Star/Stars/stars/STAR、Version/version、GreasyFork Installs 等变体一并覆盖。 */
+    const BADGE_DICT = {
+        'star': '星标', 'stargazer': '星标用户',
+        'fork': '派生', 'issue': '议题',
+        'pr': '拉取请求', 'pull request': '拉取请求',
+        'license': '许可', 'licence': '许可',
+        'version': '版本', 'ver': '版本',
+        'build': '构建', 'build status': '构建状态',
+        'coverage': '覆盖率', 'code coverage': '代码覆盖率',
+        'download': '下载量', 'install': '安装量', 'greasyfork install': '安装量',
+        'passing': '通过', 'failing': '失败', 'unknown': '未知',
+        'maintenance': '维护中', 'development': '开发中',
+        'contributor': '贡献者', 'contributing': '参与贡献',
+        'release': '发行版', 'latest': '最新',
+        'back to top': '返回顶部', 'pr welcome': '欢迎拉取请求',
+        'chat': '聊天', 'npm': 'npm', 'pypi': 'PyPI'
+    };
+
+    // 词典查找：先查原形，再试去尾 s（stars→star, issues→issue, installs→install）
+    function lookupBadge(norm) {
+        if (BADGE_DICT[norm]) return BADGE_DICT[norm];
+        if (/s$/.test(norm) && BADGE_DICT[norm.slice(0, -1)]) return BADGE_DICT[norm.slice(0, -1)];
+        return null;
+    }
+
+    // 翻译一段徽章文案；未命中原样返回（数字/版本号/颜色/品牌名天然保留）。
+    function translateBadgeText(raw) {
+        if (!raw) return raw;
+        let s = raw;
+        try { s = decodeURIComponent(s); } catch (e) { /* 原样 */ }
+        // 开头的 emoji / 符号（如 🤝_）作为前缀保留，只翻译后面的 ASCII 文案
+        const pm = /^([^\x00-\x7F]+[\s_]*)/.exec(s);
+        const prefix = pm ? pm[1] : '';
+        const body = prefix ? s.slice(prefix.length) : s;
+        const norm = body.replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+        if (!norm) return raw;
+        const direct = lookupBadge(norm);
+        if (direct) return prefix + direct;
+        // 数字后缀：stars 1.2k → 星标 1.2k
+        const nm = /^(.*?)(\s+[\d.,]+[kKMB+]?.*)$/.exec(norm);
+        if (nm) {
+            const z = lookupBadge(nm[1].trim());
+            if (z) return prefix + z + nm[2];
+        }
+        return raw;
+    }
+
+    // 解码 camo 代理的 hex 尾部，拿到原始 URL（非 camo 直链返回 null）
+    function decodeCamoUrl(src) {
+        try {
+            const m = /camo\.githubusercontent\.com\/[^/]+\/([0-9a-f]+)$/i.exec(src);
+            if (!m) return null;
+            return decodeURIComponent(Array.from(m[1].match(/../g), h => '%' + h).join(''));
+        } catch (e) { return null; }
+    }
+
+    function translateBadge(img, src) {
+        const orig = decodeCamoUrl(src) || src;
+        if (orig.indexOf('shields.io') < 0) return false;
+        let next = orig;
+        let changed = false;
+        // A) query 参数 label / message
+        next = next.replace(/([?&](?:label|message)=)([^&]*)/g, (full, key, val) => {
+            const zh = translateBadgeText(val);
+            if (zh && zh !== val) { changed = true; return key + encodeURIComponent(zh); }
+            return full;
+        });
+        // B) badge 路径 /badge/label-message-color（末段颜色不翻）
+        next = next.replace(/(\/badge\/)([^?#]+)/g, (full, head, tail) => {
+            const parts = tail.split('-');
+            if (parts.length < 2) return full;
+            let segChanged = false;
+            const out = parts.map((p, i) => {
+                if (i === parts.length - 1) return p; // 颜色段
+                const zh = translateBadgeText(p);
+                if (zh !== p) { segChanged = true; return encodeURIComponent(zh); }
+                return p;
+            });
+            if (!segChanged) return full;
+            changed = true;
+            return head + out.join('-');
+        });
+        if (!changed) return false;
+        img.src = next;
+        img.setAttribute('data-gh-badge-zh', '1');
+        return true;
+    }
+
+    function translate404Image(img, src) {
+        if (src.indexOf('data:image/svg+xml;base64,') !== 0) return false;
+        // 只处理含 404 提示语的插图，避免误伤别的 SVG
+        let svg;
+        try { svg = atob(src.slice('data:image/svg+xml;base64,'.length)); }
+        catch (e) { return false; }
+        // 英文提示是矢量路径，SVG 源码里没有可匹配的文本；用 viewBox 尺寸识别。
+        // 404 文字插图的 viewBox 固定为 "0 0 805 274"（背景大图是 1259x465）。
+        if (!/viewBox="0 0 805 274"/.test(svg)) return false;
+        if (/data-gh-zh404/.test(svg)) return true; // 已翻过（ASCII 标记，atob 后仍可读）
+
+        // 在英文区域（viewBox 805x274，x 16-236 / y 122-214）盖白底，写中文
+        const overlay = '<g data-gh-zh404="1"><rect x="14" y="120" width="230" height="112" fill="#ffffff"/>'
+            + '<text x="22" y="152" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="19" font-weight="bold" fill="#33607A">这里没有你要找的</text>'
+            + '<text x="22" y="180" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="19" font-weight="bold" fill="#33607A">网页。</text></g>';
+        const zhSvg = svg.replace(/<\/svg>\s*$/, overlay + '</svg>');
+        if (zhSvg === svg) return false;
+        try {
+            // 用 UTF-8 安全编码（SVG 含中文）
+            const bytes = new TextEncoder().encode(zhSvg);
+            let bin = '';
+            for (let i = 0; i < bytes.length; i += 0x8000) {
+                bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+            }
+            img.src = 'data:image/svg+xml;base64,' + btoa(bin);
+            return true;
+        } catch (e) { return false; }
+    }
+
+    function sweepImages() {
+        const imgs = document.querySelectorAll('img');
+        for (const img of imgs) {
+            if (imageSwept.has(img)) continue;
+            const src = img.currentSrc || img.src || '';
+            let changed = false;
+            if (src.indexOf('data:image/svg+xml;base64,') === 0) {
+                changed = translate404Image(img, src);
+            } else if (src.indexOf('camo.githubusercontent.com') >= 0 || src.indexOf('shields.io') >= 0) {
+                changed = translateBadge(img, src);
+            }
+            if (changed) imageSwept.add(img);
+        }
+    }
+
+    let imageSweepTimer = null;
+    function startImageSweeper() {
+        if (imageSweepTimer) clearInterval(imageSweepTimer);
+        let ticks = 0;
+        sweepImages();
+        imageSweepTimer = setInterval(() => {
+            safe(sweepImages, '图片补扫执行')();
+            ticks += 1;
+            if (ticks >= 20) { clearInterval(imageSweepTimer); imageSweepTimer = null; }
+        }, 1000);
     }
 
     /**
@@ -32534,6 +32897,21 @@ defineI18nPage(I18N["zh-CN"], "repository/agents", () => ({
             if (ticks >= 24) { clearInterval(timeSweepTimer); timeSweepTimer = null; } // 约 24 秒后停止
         }, 1000);
         sweepTimeElements(); // 立即扫一次
+    }
+
+    /* 通用文本补扫：菜单/下拉在展开前是隐藏节点（innerText 为空），展开后仅 display 变化，
+     * MutationObserver 捕获不到，导致「关闭用户导航菜单」这类 aria-label 始终是英文。
+     * 用有限轮次的低频全量遍历兜底；transText 幂等，已译成的中文不会二次命中。 */
+    let textSweepTimer = null;
+    function startTextSweeper() {
+        if (textSweepTimer) clearInterval(textSweepTimer);
+        let ticks = 0;
+        if (State.pageConfig) safe(traversePage, '文本补扫执行')('文本补扫');
+        textSweepTimer = setInterval(() => {
+            if (State.pageConfig) safe(traversePage, '文本补扫执行')('文本补扫');
+            ticks += 1;
+            if (ticks >= 30) { clearInterval(textSweepTimer); textSweepTimer = null; } // 约 30 秒后停止
+        }, 1000);
     }
 
     /**
@@ -32576,7 +32954,10 @@ defineI18nPage(I18N["zh-CN"], "repository/agents", () => ({
      * @param {string} trigger - 触发更新的原因（用于调试）
      */
     function updatePageConfig(trigger) {
-        const newType = detectPageType();
+        let newType = detectPageType();
+        // Fork: 未识别的页面（如 404、错误页）回退到公共词典，
+        // 否则 pageConfig 为 null 会让这类页面的公共界面文案（页脚/搜索框）完全不翻。
+        if (!newType && I18N[CONFIG.LANG]?.public) newType = 'public';
         if (!newType) {
             State.pageConfig = null;
         } else if (newType !== State.pageConfig?.currentPageType) {
@@ -32610,7 +32991,31 @@ defineI18nPage(I18N["zh-CN"], "repository/agents", () => ({
             // Fork: 首页动态的星标增长统计（"123 new stars this week"）
             [/(\d+) new stars this week/, '本周新增 $1 个星标'],
             [/(\d+) stars today/, '今日新增 $1 个星标'],
-            [/(\d+) new stars (?:this|last) week/, '本周新增 $1 个星标']
+            [/(\d+) new stars (?:this|last) week/, '本周新增 $1 个星标'],
+            // Fork: 开发者设置/应用授权页的动态数字与重复句式
+            [/^(\d+) applications$/, '$1 个应用'],
+            [/^Last used within the last (\d+) months$/, '最近 $1 个月内使用过'],
+            [/^(.+?) will no longer be able to access your GitHub account\. You cannot undo this action\.$/, '$1 将无法再访问你的 GitHub 账户。此操作无法撤销。'],
+            // Fork: 悬停标签（title/tooltip）里的动态文案
+            [/^Permalink: (v?[\d.]+) \((\d{4}-\d{2}-\d{2})\)$/, '永久链接：$1（$2）'],
+            [/^(\d+) users starred this repository$/, '$1 位用户为这个仓库加了星标'],
+            [/^Star this repository \((\d+)\)$/, '为这个仓库加星标（$1）'],
+            [/^Starred, click to unstar this repository \((\d+)\)$/, '已加星标，点击取消（$1）'],
+            [/^Repository menu: (.+)$/, '仓库菜单：$1'],
+            [/^Move (.+) up$/, '上移 $1'],
+            [/^Move (.+) down$/, '下移 $1'],
+            [/^Pin (.+) to your profile$/, '将 $1 固定到你的个人信息页'],
+            [/^Select (.+) to attach to conversation$/, '选择 $1 附加到对话'],
+            [/^(.+\.[\w]+), \(File\)$/, '$1（文件）'],
+            [/^(.+), \(Directory\)$/, '$1（目录）'],
+            [/^You own (.+) and are not a member of any organizations$/, '你拥有 $1，且不属于任何组织'],
+            [/^Watch: Participating in (.+)\. (\d+) users are watching this repository\. Click to change subscription settings\.$/, '关注：正在参与 $1。有 $2 位用户关注了此仓库。点击可更改订阅设置。'],
+            [/^404 “This is not the web page you are looking for”$/, '404“这里没有你要找的网页”'],
+            [/^GitHub Actions$/, 'GitHub 操作'],
+            [/^Search (.+) for$/, '在 $1 中搜索'],
+            [/^Search Owner (.+) for$/, '在所有者 $1 中搜索'],
+            [/^(\d+) items$/, '$1 项'],
+            [/^items$/, '项']
         ];
         return {
             currentPageType: pageType, // 当前页面类型
@@ -33040,6 +33445,11 @@ defineI18nPage(I18N["zh-CN"], "repository/agents", () => ({
      * @param {Element} node - 元素节点
      */
     function handleElementNode(node) {
+        // Fork: 悬停标签（title 属性）对所有元素统一翻译。
+        // 上游只在 BUTTON/A/SPAN 分支翻 title，DIV/IMG/INPUT/LABEL 等元素的
+        // 悬停提示（如「Star this repository」「Permalink…」）一直是英文。
+        transElementAttrs(node, 'title');
+
         // 按标签分派；只有需要继续检查 tooltipped 的分支才走到末尾
         switch (node.tagName) {
             case "RELATIVE-TIME": { // 相对时间元素
@@ -33113,6 +33523,18 @@ defineI18nPage(I18N["zh-CN"], "repository/agents", () => ({
         // 带有 tooltipped 样式的元素
         if (typeof node.className === 'string' && node.className.includes('tooltipped')) {
             transElementAttrs(node, 'ariaLabel');
+        }
+
+        // Fork: 用 getAttribute 统一兜底 title / alt / aria-label。
+        // ariaLabel 的 DOM 属性与 getAttribute 在部分元素上不同步，且 alt/title 此前只在少数标签分支处理；
+        // 这里对所有元素按真实属性翻译，保证悬停提示与图片说明不漏。
+        if (node.getAttribute) {
+            for (const a of ['title', 'alt', 'aria-label']) {
+                const v = node.getAttribute(a);
+                if (!v) continue;
+                const r = transText(v);
+                if (r) node.setAttribute(a, r);
+            }
         }
     }
 

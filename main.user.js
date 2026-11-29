@@ -73,7 +73,7 @@
             childList: true,
             subtree: true,
             characterData: true,
-            attributeFilter: ['value', 'placeholder', 'aria-label', 'title', 'data-confirm']
+            attributeFilter: ['value', 'placeholder', 'aria-label', 'title', 'alt', 'data-confirm']
         },
         TRANS_ENGINES: { // 翻译引擎配置
             iflyrec: {
@@ -415,6 +415,9 @@
         const preAttached = State.observedBody === document.body && !!State.mutationObserver;
         if (!preAttached) setupMutationObserver();
 
+        // Fork: 图片补扫不依赖页面配置（404 等页面可能没有配置），先启动
+        safe(startImageSweeper, '图片补扫')();
+
         const pageConfig = State.pageConfig;
         if (!pageConfig) return;
 
@@ -432,6 +435,164 @@
             safe(mountDescButton, '描述翻译')();
         }
         safe(startTimeSweeper, '时间补扫')();
+        safe(startTextSweeper, '文本补扫')();
+    }
+
+    /* ==================== Fork: 图片内文字汉化 ====================
+     * GitHub 部分界面文案是画在图片里的，DOM 文本替换碰不到：
+     *  1) 404 页的插图是 data URI SVG，"This is not the web page…" 是矢量路径；
+     *  2) 仓库 README 的 shields.io 徽章（Star/Fork/Issue/License…）文字在 URL 的 label 参数里。
+     * 这两类都在运行时改写图片本身，翻译成内地中文。
+     * ================================================================ */
+    const imageSwept = new WeakSet();
+
+    /* 徽章文案公式化翻译 —— 不依赖大小写敏感的硬编码 key。
+     * shields.io 徽章的英文出现在两处：
+     *   A) query：?label=Star / ?message=passing
+     *   B) path ：/badge/version-1.2.3-blue（label-message-color，末段颜色不翻）
+     * 两段文案都走同一条流水线：URL 解码 → 归一化 → 词典 + 复数规则 + 数字后缀规则。
+     * 这样 Star/Stars/stars/STAR、Version/version、GreasyFork Installs 等变体一并覆盖。 */
+    const BADGE_DICT = {
+        'star': '星标', 'stargazer': '星标用户',
+        'fork': '派生', 'issue': '议题',
+        'pr': '拉取请求', 'pull request': '拉取请求',
+        'license': '许可', 'licence': '许可',
+        'version': '版本', 'ver': '版本',
+        'build': '构建', 'build status': '构建状态',
+        'coverage': '覆盖率', 'code coverage': '代码覆盖率',
+        'download': '下载量', 'install': '安装量', 'greasyfork install': '安装量',
+        'passing': '通过', 'failing': '失败', 'unknown': '未知',
+        'maintenance': '维护中', 'development': '开发中',
+        'contributor': '贡献者', 'contributing': '参与贡献',
+        'release': '发行版', 'latest': '最新',
+        'back to top': '返回顶部', 'pr welcome': '欢迎拉取请求',
+        'chat': '聊天', 'npm': 'npm', 'pypi': 'PyPI'
+    };
+
+    // 词典查找：先查原形，再试去尾 s（stars→star, issues→issue, installs→install）
+    function lookupBadge(norm) {
+        if (BADGE_DICT[norm]) return BADGE_DICT[norm];
+        if (/s$/.test(norm) && BADGE_DICT[norm.slice(0, -1)]) return BADGE_DICT[norm.slice(0, -1)];
+        return null;
+    }
+
+    // 翻译一段徽章文案；未命中原样返回（数字/版本号/颜色/品牌名天然保留）。
+    function translateBadgeText(raw) {
+        if (!raw) return raw;
+        let s = raw;
+        try { s = decodeURIComponent(s); } catch (e) { /* 原样 */ }
+        // 开头的 emoji / 符号（如 🤝_）作为前缀保留，只翻译后面的 ASCII 文案
+        const pm = /^([^\x00-\x7F]+[\s_]*)/.exec(s);
+        const prefix = pm ? pm[1] : '';
+        const body = prefix ? s.slice(prefix.length) : s;
+        const norm = body.replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+        if (!norm) return raw;
+        const direct = lookupBadge(norm);
+        if (direct) return prefix + direct;
+        // 数字后缀：stars 1.2k → 星标 1.2k
+        const nm = /^(.*?)(\s+[\d.,]+[kKMB+]?.*)$/.exec(norm);
+        if (nm) {
+            const z = lookupBadge(nm[1].trim());
+            if (z) return prefix + z + nm[2];
+        }
+        return raw;
+    }
+
+    // 解码 camo 代理的 hex 尾部，拿到原始 URL（非 camo 直链返回 null）
+    function decodeCamoUrl(src) {
+        try {
+            const m = /camo\.githubusercontent\.com\/[^/]+\/([0-9a-f]+)$/i.exec(src);
+            if (!m) return null;
+            return decodeURIComponent(Array.from(m[1].match(/../g), h => '%' + h).join(''));
+        } catch (e) { return null; }
+    }
+
+    function translateBadge(img, src) {
+        const orig = decodeCamoUrl(src) || src;
+        if (orig.indexOf('shields.io') < 0) return false;
+        let next = orig;
+        let changed = false;
+        // A) query 参数 label / message
+        next = next.replace(/([?&](?:label|message)=)([^&]*)/g, (full, key, val) => {
+            const zh = translateBadgeText(val);
+            if (zh && zh !== val) { changed = true; return key + encodeURIComponent(zh); }
+            return full;
+        });
+        // B) badge 路径 /badge/label-message-color（末段颜色不翻）
+        next = next.replace(/(\/badge\/)([^?#]+)/g, (full, head, tail) => {
+            const parts = tail.split('-');
+            if (parts.length < 2) return full;
+            let segChanged = false;
+            const out = parts.map((p, i) => {
+                if (i === parts.length - 1) return p; // 颜色段
+                const zh = translateBadgeText(p);
+                if (zh !== p) { segChanged = true; return encodeURIComponent(zh); }
+                return p;
+            });
+            if (!segChanged) return full;
+            changed = true;
+            return head + out.join('-');
+        });
+        if (!changed) return false;
+        img.src = next;
+        img.setAttribute('data-gh-badge-zh', '1');
+        return true;
+    }
+
+    function translate404Image(img, src) {
+        if (src.indexOf('data:image/svg+xml;base64,') !== 0) return false;
+        // 只处理含 404 提示语的插图，避免误伤别的 SVG
+        let svg;
+        try { svg = atob(src.slice('data:image/svg+xml;base64,'.length)); }
+        catch (e) { return false; }
+        // 英文提示是矢量路径，SVG 源码里没有可匹配的文本；用 viewBox 尺寸识别。
+        // 404 文字插图的 viewBox 固定为 "0 0 805 274"（背景大图是 1259x465）。
+        if (!/viewBox="0 0 805 274"/.test(svg)) return false;
+        if (/data-gh-zh404/.test(svg)) return true; // 已翻过（ASCII 标记，atob 后仍可读）
+
+        // 在英文区域（viewBox 805x274，x 16-236 / y 122-214）盖白底，写中文
+        const overlay = '<g data-gh-zh404="1"><rect x="14" y="120" width="230" height="112" fill="#ffffff"/>'
+            + '<text x="22" y="152" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="19" font-weight="bold" fill="#33607A">这里没有你要找的</text>'
+            + '<text x="22" y="180" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="19" font-weight="bold" fill="#33607A">网页。</text></g>';
+        const zhSvg = svg.replace(/<\/svg>\s*$/, overlay + '</svg>');
+        if (zhSvg === svg) return false;
+        try {
+            // 用 UTF-8 安全编码（SVG 含中文）
+            const bytes = new TextEncoder().encode(zhSvg);
+            let bin = '';
+            for (let i = 0; i < bytes.length; i += 0x8000) {
+                bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+            }
+            img.src = 'data:image/svg+xml;base64,' + btoa(bin);
+            return true;
+        } catch (e) { return false; }
+    }
+
+    function sweepImages() {
+        const imgs = document.querySelectorAll('img');
+        for (const img of imgs) {
+            if (imageSwept.has(img)) continue;
+            const src = img.currentSrc || img.src || '';
+            let changed = false;
+            if (src.indexOf('data:image/svg+xml;base64,') === 0) {
+                changed = translate404Image(img, src);
+            } else if (src.indexOf('camo.githubusercontent.com') >= 0 || src.indexOf('shields.io') >= 0) {
+                changed = translateBadge(img, src);
+            }
+            if (changed) imageSwept.add(img);
+        }
+    }
+
+    let imageSweepTimer = null;
+    function startImageSweeper() {
+        if (imageSweepTimer) clearInterval(imageSweepTimer);
+        let ticks = 0;
+        sweepImages();
+        imageSweepTimer = setInterval(() => {
+            safe(sweepImages, '图片补扫执行')();
+            ticks += 1;
+            if (ticks >= 20) { clearInterval(imageSweepTimer); imageSweepTimer = null; }
+        }, 1000);
     }
 
     /**
@@ -469,6 +630,21 @@
             if (ticks >= 24) { clearInterval(timeSweepTimer); timeSweepTimer = null; } // 约 24 秒后停止
         }, 1000);
         sweepTimeElements(); // 立即扫一次
+    }
+
+    /* 通用文本补扫：菜单/下拉在展开前是隐藏节点（innerText 为空），展开后仅 display 变化，
+     * MutationObserver 捕获不到，导致「关闭用户导航菜单」这类 aria-label 始终是英文。
+     * 用有限轮次的低频全量遍历兜底；transText 幂等，已译成的中文不会二次命中。 */
+    let textSweepTimer = null;
+    function startTextSweeper() {
+        if (textSweepTimer) clearInterval(textSweepTimer);
+        let ticks = 0;
+        if (State.pageConfig) safe(traversePage, '文本补扫执行')('文本补扫');
+        textSweepTimer = setInterval(() => {
+            if (State.pageConfig) safe(traversePage, '文本补扫执行')('文本补扫');
+            ticks += 1;
+            if (ticks >= 30) { clearInterval(textSweepTimer); textSweepTimer = null; } // 约 30 秒后停止
+        }, 1000);
     }
 
     /**
@@ -511,7 +687,10 @@
      * @param {string} trigger - 触发更新的原因（用于调试）
      */
     function updatePageConfig(trigger) {
-        const newType = detectPageType();
+        let newType = detectPageType();
+        // Fork: 未识别的页面（如 404、错误页）回退到公共词典，
+        // 否则 pageConfig 为 null 会让这类页面的公共界面文案（页脚/搜索框）完全不翻。
+        if (!newType && I18N[CONFIG.LANG]?.public) newType = 'public';
         if (!newType) {
             State.pageConfig = null;
         } else if (newType !== State.pageConfig?.currentPageType) {
@@ -545,7 +724,31 @@
             // Fork: 首页动态的星标增长统计（"123 new stars this week"）
             [/(\d+) new stars this week/, '本周新增 $1 个星标'],
             [/(\d+) stars today/, '今日新增 $1 个星标'],
-            [/(\d+) new stars (?:this|last) week/, '本周新增 $1 个星标']
+            [/(\d+) new stars (?:this|last) week/, '本周新增 $1 个星标'],
+            // Fork: 开发者设置/应用授权页的动态数字与重复句式
+            [/^(\d+) applications$/, '$1 个应用'],
+            [/^Last used within the last (\d+) months$/, '最近 $1 个月内使用过'],
+            [/^(.+?) will no longer be able to access your GitHub account\. You cannot undo this action\.$/, '$1 将无法再访问你的 GitHub 账户。此操作无法撤销。'],
+            // Fork: 悬停标签（title/tooltip）里的动态文案
+            [/^Permalink: (v?[\d.]+) \((\d{4}-\d{2}-\d{2})\)$/, '永久链接：$1（$2）'],
+            [/^(\d+) users starred this repository$/, '$1 位用户为这个仓库加了星标'],
+            [/^Star this repository \((\d+)\)$/, '为这个仓库加星标（$1）'],
+            [/^Starred, click to unstar this repository \((\d+)\)$/, '已加星标，点击取消（$1）'],
+            [/^Repository menu: (.+)$/, '仓库菜单：$1'],
+            [/^Move (.+) up$/, '上移 $1'],
+            [/^Move (.+) down$/, '下移 $1'],
+            [/^Pin (.+) to your profile$/, '将 $1 固定到你的个人信息页'],
+            [/^Select (.+) to attach to conversation$/, '选择 $1 附加到对话'],
+            [/^(.+\.[\w]+), \(File\)$/, '$1（文件）'],
+            [/^(.+), \(Directory\)$/, '$1（目录）'],
+            [/^You own (.+) and are not a member of any organizations$/, '你拥有 $1，且不属于任何组织'],
+            [/^Watch: Participating in (.+)\. (\d+) users are watching this repository\. Click to change subscription settings\.$/, '关注：正在参与 $1。有 $2 位用户关注了此仓库。点击可更改订阅设置。'],
+            [/^404 “This is not the web page you are looking for”$/, '404“这里没有你要找的网页”'],
+            [/^GitHub Actions$/, 'GitHub 操作'],
+            [/^Search (.+) for$/, '在 $1 中搜索'],
+            [/^Search Owner (.+) for$/, '在所有者 $1 中搜索'],
+            [/^(\d+) items$/, '$1 项'],
+            [/^items$/, '项']
         ];
         return {
             currentPageType: pageType, // 当前页面类型
@@ -975,6 +1178,11 @@
      * @param {Element} node - 元素节点
      */
     function handleElementNode(node) {
+        // Fork: 悬停标签（title 属性）对所有元素统一翻译。
+        // 上游只在 BUTTON/A/SPAN 分支翻 title，DIV/IMG/INPUT/LABEL 等元素的
+        // 悬停提示（如「Star this repository」「Permalink…」）一直是英文。
+        transElementAttrs(node, 'title');
+
         // 按标签分派；只有需要继续检查 tooltipped 的分支才走到末尾
         switch (node.tagName) {
             case "RELATIVE-TIME": { // 相对时间元素
@@ -1048,6 +1256,18 @@
         // 带有 tooltipped 样式的元素
         if (typeof node.className === 'string' && node.className.includes('tooltipped')) {
             transElementAttrs(node, 'ariaLabel');
+        }
+
+        // Fork: 用 getAttribute 统一兜底 title / alt / aria-label。
+        // ariaLabel 的 DOM 属性与 getAttribute 在部分元素上不同步，且 alt/title 此前只在少数标签分支处理；
+        // 这里对所有元素按真实属性翻译，保证悬停提示与图片说明不漏。
+        if (node.getAttribute) {
+            for (const a of ['title', 'alt', 'aria-label']) {
+                const v = node.getAttribute(a);
+                if (!v) continue;
+                const r = transText(v);
+                if (r) node.setAttribute(a, r);
+            }
         }
     }
 
