@@ -1,0 +1,37 @@
+{
+  "version": "1.9.4.6",
+  "files": {
+    "github-chinese-bilingual.user.js": {
+      "title": "全合一油猴脚本",
+      "category": "浏览器扩展 / 油猴脚本",
+      "version": "1.9.4.6",
+      "size": 2316354,
+      "sha256": "8192a5453aaecafe08ba9c551e4670cac6db6dee276654a44ee177c54c45509e",
+      "url": "downloads/github-chinese-bilingual.user.js"
+    },
+    "github-chinese-extension.zip": {
+      "title": "Chrome / Edge 扩展包",
+      "category": "浏览器扩展",
+      "version": "1.9.4.6",
+      "size": 633456,
+      "sha256": "4112dc9028065c7a4f3f7edf28be7490bb919b4d45abaec078614dc28bf2cdd0",
+      "url": "downloads/github-chinese-extension.zip"
+    },
+    "main.user.js": {
+      "title": "模块化主脚本",
+      "category": "油猴脚本",
+      "version": "1.9.4.6",
+      "size": 84781,
+      "sha256": "a0c3d2a5d956a0953308a31a3c37e7f920aaa1d56ce671b7ff95341988fd422a",
+      "url": "downloads/main.user.js"
+    },
+    "bilingual-patch.js": {
+      "title": "内地译法补丁",
+      "category": "油猴脚本",
+      "version": "1.9.4.6",
+      "size": 26182,
+      "sha256": "02d3eb6923e55ebf3d4a5ecee96abdf7e0adb852b5b2ff4d005263ed85719f94",
+      "url": "downloads/bilingual-patch.js"
+    }
+  }
+}

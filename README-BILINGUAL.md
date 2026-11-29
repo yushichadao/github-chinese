@@ -2,6 +2,8 @@
 
 Fork 自 [maboloshi/github-chinese](https://github.com/maboloshi/github-chinese)，GPL-3.0。
 
+官网下载站：<https://cub3d-editor.cn/github-chinese/>；源码、更新与问题反馈见 [GitHub 仓库](https://github.com/yushichadao/github-chinese)。
+
 ## 与原版的区别
 
 原版已把界面译成中文。本分支做五件事：

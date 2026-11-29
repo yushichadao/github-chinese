@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GitHub 中文化 · 内地译法增强版 隐私政策</title>
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 32px 20px 64px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; line-height: 1.75; color: #1f2328; background: #f6f8fa; }
+    main { max-width: 760px; margin: 0 auto; padding: 32px 40px 40px; background: #fff; border: 1px solid #d0d7de; border-radius: 12px; }
+    h1 { margin: 0 0 4px; font-size: 24px; }
+    .date { margin: 0 0 28px; color: #656d76; font-size: 13px; }
+    h2 { margin: 28px 0 8px; padding-bottom: 6px; border-bottom: 1px solid #d8dee4; font-size: 17px; }
+    p, li { font-size: 14px; }
+    code { padding: 1px 5px; background: #f6f8fa; border-radius: 4px; font-size: 13px; }
+    a { color: #0969da; }
+    footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid #d8dee4; color: #656d76; font-size: 13px; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>GitHub 中文化 · 内地译法增强版 隐私政策</h1>
+  <p class="date">生效日期：2026 年 11 月 30 日</p>
+
+  <p>本扩展用于在 GitHub 系列站点上把界面文案替换为简体中文。我们重视隐私，设计原则是：默认只在本地工作，不收集个人信息。</p>
+
+  <h2>1. 我们不收集什么</h2>
+  <ul>
+    <li>不收集姓名、邮箱、账号信息、Cookie 或身份验证凭据。</li>
+    <li>不收集浏览历史、搜索记录、页面 URL 或按键记录。</li>
+    <li>不包含广告、统计分析、遥测或远程脚本加载。</li>
+    <li>不把界面翻译所需的本地词典上传到任何服务器。</li>
+  </ul>
+
+  <h2>2. 本地数据处理</h2>
+  <p>界面翻译全部由扩展内置的词典在浏览器本地完成。扩展在页面 <code>localStorage</code> 中以 <code>github-chinese-ext:</code> 为前缀保存少量设置（开关状态、未命中词条记录），用于记住你的偏好。你可以通过扩展弹出面板中的“清空记录”删除这些本地数据，也可以卸载扩展让浏览器清理。</p>
+
+  <h2>3. 唯一会发出网络请求的场景</h2>
+  <p>扩展提供一个可选的“描述翻译”开关。仅当你开启该开关，且遇到本地词库里没有的仓库简介（About 描述）时，扩展才会把该段英文简介文本发送到讯飞听见的公共翻译接口 <code>https://fanyi.iflyrec.com/TJHZTranslationService/v2/textAutoTranslation</code>，并把返回的中文显示在页面上。</p>
+  <p>该请求只包含简介文本本身，不包含你的账号信息、Cookie 或浏览历史。返回结果不写入服务器之外的本地存储。若你不希望发送任何文本，请在扩展弹出面板中关闭“描述翻译”；关闭后扩展不再向该接口发出请求。</p>
+
+  <h2>4. 权限说明</h2>
+  <p>扩展申请 <code>storage</code>、<code>activeTab</code>、<code>notifications</code> 权限，以及对 GitHub 相关域名和上述翻译接口的主机访问权限。这些权限仅用于注入翻译脚本、记住开关状态、展示操作反馈，以及在开启描述翻译时访问翻译接口。详细用途见仓库中的 <code>browser-extension/store/PERMISSIONS.md</code>。</p>
+
+  <h2>5. 第三方服务</h2>
+  <p>除可选的讯飞听见翻译接口外，扩展不向任何第三方服务发送数据。讯飞听见的使用受其自身隐私政策约束。</p>
+
+  <h2>6. 儿童隐私</h2>
+  <p>本扩展不面向 13 岁以下儿童，也不会有意收集儿童个人信息。</p>
+
+  <h2>7. 政策变更</h2>
+  <p>如果本政策有实质变更，我们会在项目仓库发布说明中更新生效日期。继续使用扩展即表示你接受更新后的政策。</p>
+
+  <h2>8. 联系我们</h2>
+  <p>如有隐私相关问题，请通过 <a href="https://github.com/yushichadao/github-chinese/issues" target="_blank" rel="noopener">GitHub Issues</a> 反馈。</p>
+
+  <footer>基于 <a href="https://github.com/maboloshi/github-chinese" target="_blank" rel="noopener">maboloshi/github-chinese</a>，GPL-3.0。</footer>
+</main>
+</body>
+</html>

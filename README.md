@@ -6,6 +6,8 @@
 
 **简体中文** · [繁體中文](./README_zh-TW.md) · [反馈问题][github-issues-link]
 
+官网下载站：<https://cub3d-editor.cn/github-chinese/>（源码与发布文件仍以本仓库为准）
+
 <!-- SHIELD GROUP -->
 
 [![GitHub stars][github-stars-shield]][github-stars-link]

@@ -1,0 +1,50 @@
+/* ============================================================
+   立方·3D 设计系统 · 统一 token 源
+   所有共享 UI（menu、ban-demo、移动端拦截屏）共用同一套配色与字体，
+   禁止在各页面另写一套 :root 变量，改这里即全站统一。
+   ============================================================ */
+:root{
+  /* 背景层 */
+  --bg:#0e0f13;
+  --bg-soft:#16181f;
+  --panel:#15171d;
+  --panel-2:#1b1e25;
+
+  /* 文字 */
+  --ink:#eef0f3;
+  --muted:#9aa0ab;
+  --faint:#6f7581;
+
+  /* 描边 */
+  --line:rgba(255,255,255,.09);
+  --line-2:#333a45;
+
+  /* 主色（青绿） */
+  --accent:#5ad1c4;
+  --accent-h:#6fe0d3;
+  --accent-weak:rgba(90,209,196,.12);
+
+  /* 警示（仅限电脑） */
+  --warn:#f87171;
+
+  /* 形状 / 字体 */
+  --radius:12px;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+
+  /* 别名：兼容旧命名（ban-demo 等），避免重复定义 */
+  --text:var(--ink);
+  --dim:var(--muted);
+  --dim-2:var(--faint);
+  --bg-2:var(--panel-2);
+}
+
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{
+  font-family:var(--sans);color:var(--ink);background:var(--bg);
+  -webkit-font-smoothing:antialiased;
+  -webkit-tap-highlight-color:transparent;
+}
+a{color:inherit;text-decoration:none}
