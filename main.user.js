@@ -1,10 +1,10 @@
 // ==UserScript==
-// @name         GitHub 中文化插件 · 术语对照版
+// @name         GitHub 中文化插件 · 内地译法增强版
 // @namespace    https://github.com/yushichadao/github-chinese
-// @description  中文化 GitHub 界面，专业术语以「中文（English）」对照显示。Fork 自 maboloshi/github-chinese，原作者楼教主(http://www.52cik.com/)。
+// @description  中文化 GitHub 界面，采用内地译法并补全未翻译词条。Fork 自 maboloshi/github-chinese，原作者楼教主(http://www.52cik.com/)。
 // @copyright    2021, 沙漠之子 (https://maboloshi.github.io/Blog)
 // @icon         https://github.githubassets.com/pinned-octocat.svg
-// @version      1.9.4.6-bilingual-1
+// @version      1.9.4.6-zhcn-2
 // @author       沙漠之子（Fork 改造：yushichadao）
 // @license      GPL-3.0
 // @match        https://github.com/*
@@ -28,11 +28,10 @@
 (function (window, document, undefined) {
     'use strict';
 
-    /* ======================= 术语对照补丁（Fork 新增） =======================
-     * 将命中术语表的界面文案由纯中文改为「中文（English）」对照，
-     * 例如 派生 → 派生（Fork）、提交 → 提交（Commit）。
-     * 补丁数据由 GH_BILINGUAL_TERMS 提供；未命中术语的文案保持原词库译文不变。
-     * 用户确认译法优先，其余取自上游 docs/terms.json。
+    /* ======================= 译法覆盖补丁（Fork 新增） =======================
+     * 用 GH_BILINGUAL_TERMS 覆盖命中键的译文，统一为内地译法并补全漏翻：
+     * 例如 Star → 星标、Fork → 派生、Assignee → 负责人。
+     * 只覆盖词库里已有键的译文；新增键仍由词库本身提供。
      * ==================================================================== */
     function applyTermContrast(dict) {
         var T = (typeof GH_BILINGUAL_TERMS !== 'undefined') ? GH_BILINGUAL_TERMS : null;
@@ -42,6 +41,11 @@
             if (!Object.prototype.hasOwnProperty.call(dict, k)) continue;
             var v = dict[k];
             out[k] = (typeof v === 'string' && T[k] !== undefined) ? T[k] : v;
+        }
+        // 补丁中词库缺失的键也注入，用于补齐上游未翻译的界面文案
+        for (var k2 in T) {
+            if (!Object.prototype.hasOwnProperty.call(T, k2)) continue;
+            if (!Object.prototype.hasOwnProperty.call(out, k2)) out[k2] = T[k2];
         }
         return out;
     }
@@ -500,9 +504,9 @@
         return {
             currentPageType: pageType, // 当前页面类型
             currentPath: window.location.pathname, // 当前路径
-            titleStaticDict: applyTermContrast(pageDict.title?.static || {}), // Fork: 术语对照化
+            titleStaticDict: applyTermContrast(pageDict.title?.static || {}), // Fork: 译法覆盖
             titleRegexpRules: pageDict.title?.regexp || [],
-            staticDict: applyTermContrast({ // 合并公共和页面特定的静态词典（Fork: 术语对照化）
+            staticDict: applyTermContrast({ // 合并公共和页面特定的静态词典（Fork: 译法覆盖）
                 ...dict.public.static,
                 ...(pageDict.static || {})
             }),

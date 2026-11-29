@@ -1,42 +1,45 @@
-# GitHub 中文化插件 · 术语对照版
+# GitHub 中文化插件 · 内地译法增强版
 
 Fork 自 [maboloshi/github-chinese](https://github.com/maboloshi/github-chinese)，GPL-3.0。
 
 ## 与原版的区别
 
-原版把界面全部译成中文。本分支做了两件事：
+原版已把界面译成中文。本分支做两件事：
 
-1. **术语对照**：专业术语以「中文（English）」对照显示，普通文案仍直接汉化。
-2. **译法清洗**：把港台式和不规范译法统一为内地译法，共清洗 570 处译文。
+1. **译法清洗**：把港台式和不规范译法统一为内地译法，共清洗 570 处译文。
+2. **补全漏翻**：补充上游词库未覆盖的界面文案（顶部导航菜单、无障碍标签、登录/错误页、议题与拉取请求筛选控件等），共 236 条，全部为纯中文，不再以括号展示英文原文。
+
+界面文案统一为纯中文。例如：Fork → 派生、Star → 星标、Assignee → 负责人、Sign in with a passkey → 使用通行密钥登录、Filter issues by state → 按状态筛选议题。
 
 主要译法对照：
 
 | 英文原文 | 原版 | 本分支 |
 | --- | --- | --- |
-| Fork | 复刻 | 派生（Fork） |
-| Commit | 提交 | 提交（Commit） |
-| Repository | 仓库 | 仓库（Repository） |
-| Issues | 议题 | 议题（Issues） |
-| Pull requests | 拉取请求 | 拉取请求（Pull requests） |
-| Star | 标星 | 星标（Star） |
-| Assignee | 受理人 | 负责人（Assignee） |
-| Profile | 个人资料页 | 个人信息（Profile） |
-| Sign out | 登出 | 退出登录（Sign out） |
-| Translate | 翻译 | 翻译（Translate） |
+| Fork | 复刻 | 派生 |
+| Commit | 提交 | 提交 |
+| Repository | 仓库 | 仓库 |
+| Issues | 议题 | 议题 |
+| Pull requests | 拉取请求 | 拉取请求 |
+| Star | 标星 | 星标 |
+| Assignee | 受理人 | 负责人 |
+| Profile | 个人资料页 | 个人信息 |
+| Sign out | 登出 | 退出登录 |
+| Sign in with a passkey | （未翻译） | 使用通行密钥登录 |
+| Filter issues by state | （未翻译） | 按状态筛选议题 |
 
-清洗的港台式译法：受理人→负责人、标星→星标、复刻→派生、个人资料→个人信息、登出→退出登录、使用者→用户、栏目→分组/列、设定→设置、自述文件→README 文件、还原→恢复等，共 570 处。术语对照表 150 条，按内地译法生成。
+清洗的港台式译法：受理人→负责人、标星→星标、复刻→派生、个人资料→个人信息、登出→退出登录、使用者→用户、栏目→分组/列、设定→设置、自述文件→README 文件、还原→恢复等，共 570 处。
 
-共 131 条术语对照。未命中术语表的界面文案保持词库原译文，长句、代码、表单内容不受影响。
+补充的 236 条词条涵盖：全站无障碍标签（关闭对话框、复制代码到剪贴板等）、登录态切换提示、顶部产品导航菜单、议题/拉取请求筛选与显示密度控件、仓库页操作、首页营销文案等。这些词通过译法覆盖表注入到每个页面的静态词典，既覆盖已有译文，也补齐词库缺失的键。编程语言名、用户名、仓库名、文件名、日期等不属于界面文案，保持原样。
 
 ## 安装
 
 本仓库提供两种脚本，选一个装：
 
 1. **`github-chinese-bilingual.user.js`**（推荐，全合一单文件）
-   词库、术语补丁、主脚本已内联，不依赖 `@require` 远程加载。装一个文件即可，断网也能用本地词库。
+   词库、译法补丁、主脚本已内联，不依赖 `@require` 远程加载。装一个文件即可，断网也能用本地词库。
 
 2. **`main.user.js` + `bilingual-patch.js`**（模块化，跟随上游更新）
-   需要一起安装：先装 `bilingual-patch.js`，再装 `main.user.js`。`main.user.js` 用 `@require` 从上游加载词库，能自动跟随上游词库更新；`bilingual-patch.js` 提供术语对照表。
+   需要一起安装：先装 `bilingual-patch.js`，再装 `main.user.js`。`main.user.js` 用 `@require` 从上游加载词库，能自动跟随上游词库更新；`bilingual-patch.js` 提供译法覆盖表。
    - 注意：这个方案依赖 `raw.githubusercontent.com`，若本地 hosts 屏蔽了该域名，请改用全合一版本。
 
 安装步骤（以 Edge 为例）：
@@ -49,30 +52,15 @@ Fork 自 [maboloshi/github-chinese](https://github.com/maboloshi/github-chinese)
 
 ## 维护说明
 
-- 术语对照表在 `bilingual-patch.js`（`GH_BILINGUAL_TERMS` 对象）。改译法只需改这里，然后重新生成全合一脚本。
-- 生成全合一脚本的命令见下方，或手动把 `bilingual-patch.js` 的映射、`locals.js`、改过的 `main.user.js` 按序内联。
-- 上游合并：本分支只改了 `main.user.js` 的 3 处（元数据头、`applyTermContrast` 函数、`buildPageConfig` 里 2 行调用），上游更新后 rebase 冲突很小。
+- 译法覆盖表在 `bilingual-patch.js`（`GH_BILINGUAL_TERMS` 对象）。改译法或补词条只需改这里，然后重新生成全合一脚本。
+- 上游合并：本分支只改了 `main.user.js` 的元数据头、`applyTermContrast` 函数、`buildPageConfig` 里 2 行调用，上游更新后 rebase 冲突很小。
+- `applyTermContrast` 现在既覆盖词库已有键，也把覆盖表里词库缺失的键注入静态词典，因此补词无需改动 2.2MB 的词库文件。
 
 ```bash
-# 重新生成全合一脚本
-node -e "
-const fs=require('fs');
-let main=fs.readFileSync('main.user.js','utf8').replace(/^\\/\\/ @require\\s+.*\\r?\\n/gm,'');
-const patch=fs.readFileSync('bilingual-patch.js','utf8');
-const locals=fs.readFileSync('locals.js','utf8');
-const m=patch.match(/root\\.GH_BILINGUAL_TERMS\\s*=\\s*(\\{[\\s\\S]*?\\});/);
-const termDecl='var GH_BILINGUAL_TERMS = '+m[1]+';\\n';
-const i=main.indexOf('// ==/UserScript==');
-const meta=main.slice(0,i+'// ==/UserScript=='.length);
-const body=main.slice(i+'// ==/UserScript=='.length);
-fs.writeFileSync('github-chinese-bilingual.user.js',meta+'\\n'+termDecl+'\\n'+locals+'\\n'+body);
-"
+# 重新生成全合一脚本（见 _test/rebuild.js）
+node _test/rebuild.js
 ```
 
 ## 验证记录
 
-在真实浏览器加载本地演示页，确认：Fork → 派生（Fork）、Issues → 议题（Issues）、Pull requests → 拉取请求（Pull requests）、Marketplace → 市场（Marketplace）、Star → 标星（Star）、Actions 保留英文，长句与非术语文案不受影响。
-
-## 许可
-
-GPL-3.0，与原项目一致。Fork 改造部分同样遵循 GPL-3.0。
+在真实浏览器（Edge + CDP，走代理访问 github.com）加载全合一脚本，逐页验证：登录页、仓库页、议题页、拉取请求页的界面文案均为纯中文，无「中文（English）」括号对照残留。仓库 About 里的括号来自 README 正文（用户内容），不属于界面文案。截图见 `screenshots/v2-*.png`。
