@@ -12704,6 +12704,44 @@
   "If you reject optional cookies, only cookies necessary to provide you the services listed above will be used.": "如果你拒绝可选 Cookie，将仅使用为你提供上述服务所必需的 Cookie。",
   "You may change your selection on which cookies to accept by clicking \"Manage Cookies\" at the bottom of the page to change your selection.": "你可以通过点击页面底部的 \"Manage Cookies\" 来更改你要接受的 Cookie 选择。",
   "This selection is maintained for 180 days.": "此选择保留 180 天。",
-  "Please review your selections regularly.": "请定期查看你的选择。"
+  "Please review your selections regularly.": "请定期查看你的选择。",
+
+  /* GitHub中文化增强版：Docs 英文可信源译文（1.9.5.0）
+   * 品牌名 Free / Pro / Team / GitHub / Copilot 保留；
+   * 一词多义按语境处理：issue → 议题，review → 审查，assignee → 负责人。 */
+  "Home": "主页",
+  "GitHub Issues": "GitHub 议题",
+  "Using issues": "使用议题",
+  "Tracking your work with issues": "使用议题跟踪工作",
+  "Filtering and searching issues and pull requests": "筛选和搜索议题与拉取请求",
+  "To find detailed information about a repository on GitHub, you can filter, sort, and search issues and pull requests that are relevant to the repository.": "要查找 GitHub 上某个仓库的详细信息，可以筛选、排序和搜索与该仓库相关的议题和拉取请求。",
+  "In this article": "本文内容",
+  "Filtering issues and pull requests": "筛选议题和拉取请求",
+  "Building advanced filters for issues": "为议题构建高级筛选器",
+  "Filtering issues and pull requests by assignees": "按负责人筛选议题和拉取请求",
+  "Filtering issues and pull requests by labels": "按标签筛选议题和拉取请求",
+  "Filtering by issue type": "按议题类型筛选",
+  "Filtering by issue fields": "按议题字段筛选",
+  "Filtering by issue status": "按议题状态筛选",
+  "Filtering pull requests by review status": "按审查状态筛选拉取请求",
+  "Using search to filter issues and pull requests": "使用搜索筛选议题和拉取请求",
+  "Searching for issues and pull requests": "搜索议题和拉取请求",
+  "About search terms": "关于搜索词",
+  "Sorting issues and pull requests": "排序议题和拉取请求",
+  "Sharing filters": "共享筛选器",
+  "Further reading": "延伸阅读",
+  "Searching issues and pull requests": "搜索议题和拉取请求",
+  "Free, Pro, & Team": "Free、Pro 和 Team",
+  "Search or ask Copilot": "搜索或向 Copilot 提问",
+  "Pick a plan for your organization": "为组织选择方案",
+  "Issues dashboard": "议题仪表板",
+  "Assignee": "负责人",
+  "Clear current search query, filters, and sorts": "清除当前搜索查询、筛选器和排序方式",
+  "Todo": "待办",
+  "In progress": "进行中",
+  "In review": "审查中",
+  "OWNER": "所有者",
+  "FAQ": "常见问题",
+  "问题": "议题"
 };
 })(typeof window !== "undefined" ? window : this);

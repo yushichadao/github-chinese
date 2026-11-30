@@ -94,7 +94,7 @@
                 chrome.notifications.create({
                     type: 'basic',
                     iconUrl: chrome.runtime.getURL('icons/icon48.png'),
-                    title: msg.title || 'GitHub 中文化',
+                    title: msg.title || 'GitHub中文化增强版',
                     message: msg.message || ''
                 });
             } catch (e) { /* 权限不足时静默 */ }

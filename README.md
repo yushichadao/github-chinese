@@ -1,8 +1,8 @@
 <div align="center"><a name="readme-top"></a>
 
-# [GitHub 中文化插件][github-project-link]
+# [GitHub中文化增强版][github-project-link]
 
-> 让 GitHub 界面全面中文化 | 源自 [52cik/github-hans](https://github.com/52cik/github-hans)
+> 以英文为可信源，按内地译法增强 GitHub 全站与 Docs 的简体中文显示 | 源自 [52cik/github-hans](https://github.com/52cik/github-hans)
 
 **简体中文** · [繁體中文](./README_zh-TW.md) · [反馈问题][github-issues-link]
 
@@ -457,7 +457,7 @@ GitHub 的 ajax 载入方式逐步从 [defunkt/jquery-pjax](https://github.com/d
 <!-- LINK GROUP -->
 
 [back-to-top]: https://img.shields.io/badge/-BACK_TO_TOP-151515?style=flat-square
-[github-project-link]: https://github.com/maboloshi/github-chinese "GitHub 中文化插件"
+[github-project-link]: https://github.com/maboloshi/github-chinese "GitHub中文化增强版"
 [github-issues-link]: https://github.com/maboloshi/github-chinese/issues "议题"
 [github-issues-shield]: https://img.shields.io/github/issues/maboloshi/github-chinese?style=flat-square&logo=github&label=Issue
 [github-stars-link]: https://github.com/maboloshi/github-chinese/stargazers "星标"

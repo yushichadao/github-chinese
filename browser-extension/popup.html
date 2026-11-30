@@ -2,30 +2,56 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <title>GitHub 中文化</title>
+  <title>GitHub中文化增强版</title>
   <style>
-    body { width: 300px; margin: 0; font-family: -apple-system, "Microsoft YaHei", sans-serif; color: #1f2328; }
-    header { padding: 14px 16px; background: #24292f; color: #fff; }
-    header h1 { margin: 0; font-size: 15px; font-weight: 600; }
-    header p { margin: 4px 0 0; font-size: 11px; color: #adb7c2; }
-    .list { padding: 8px 0; }
-    .item { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; cursor: pointer; font-size: 13px; }
-    .item:hover { background: #f3f4f6; }
-    .empty { padding: 20px 16px; color: #656d76; font-size: 12px; text-align: center; }
-    footer { padding: 10px 16px; border-top: 1px solid #d0d7de; font-size: 11px; color: #656d76; }
-    a { color: #0969da; text-decoration: none; }
+    * { box-sizing: border-box; }
+    body { width: 330px; margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Microsoft YaHei", sans-serif; color: #1f2328; background: #ffffff; }
+    header { padding: 16px 18px; background: #24292f; color: #ffffff; }
+    header h1 { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: .2px; }
+    header p { margin: 5px 0 0; font-size: 11px; color: #adb7c2; }
+    .status { display: flex; align-items: center; gap: 8px; padding: 10px 18px; background: #ddf4ff; border-bottom: 1px solid #b6e3ff; font-size: 12px; color: #0550ae; }
+    .status .dot { width: 8px; height: 8px; border-radius: 50%; background: #1a7f37; box-shadow: 0 0 0 3px rgba(26,127,55,.12); flex: none; }
+    .section-title { margin: 0; padding: 14px 18px 6px; font-size: 11px; color: #656d76; letter-spacing: .5px; }
+    .list { padding: 0 10px 8px; }
+    .item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 10px; border-radius: 8px; cursor: pointer; font-size: 13px; user-select: none; }
+    .item:hover, .item:focus { background: #f3f4f6; outline: none; }
+    .item-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .item-name { color: #1f2328; }
+    .item-state { color: #656d76; font-size: 11px; }
+    .switch { position: relative; width: 34px; height: 20px; border-radius: 20px; background: #d0d7de; flex: none; transition: background .15s ease; }
+    .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: #ffffff; transition: transform .15s ease; box-shadow: 0 1px 2px rgba(31,35,40,.25); }
+    .switch.on { background: #1a7f37; }
+    .switch.on::after { transform: translateX(14px); }
+    .empty { margin: 0 10px 8px; padding: 14px 12px; border-radius: 8px; background: #f6f8fa; color: #656d76; font-size: 12px; line-height: 1.6; }
+    .guide { margin: 4px 18px 14px; padding: 12px 14px; border: 1px solid #d0d7de; border-radius: 8px; background: #f6f8fa; font-size: 11px; line-height: 1.8; color: #57606a; }
+    .guide b { color: #1f2328; font-weight: 600; }
+    footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 18px; border-top: 1px solid #d0d7de; font-size: 11px; color: #656d76; }
+    footer a { color: #0969da; text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
   </style>
 </head>
 <body>
   <header>
-    <h1>GitHub 中文化 · 内地译法</h1>
-    <p>扩展已启用，打开任意 GitHub 页面自动汉化</p>
+    <h1>GitHub中文化增强版</h1>
+    <p>以英文为可信源 · 内地译法 · Docs 专项治理</p>
   </header>
-  <div class="list" id="menu-list"><div class="empty">当前页面没有可用菜单<br>（请在 GitHub 页面上打开）</div></div>
+  <div class="status"><span class="dot"></span><span id="status-text">扩展已启用，打开 GitHub 页面即自动汉化</span></div>
+
+  <p class="section-title">功能开关</p>
+  <div class="list" id="menu-list">
+    <div class="empty">正在读取当前页面状态……</div>
+  </div>
+
+  <p class="section-title">使用说明</p>
+  <div class="guide">
+    <div><b>1.</b> 打开 GitHub、Gist、Docs 等支持的页面，内容会自动汉化。</div>
+    <div><b>2.</b> 点击上方开关即可即时生效，无需刷新页面。</div>
+    <div><b>3.</b> Docs 非中文页面会自动切到简体中文，并继续修正官方机翻。</div>
+  </div>
+
   <footer>
-    词库与译法基于
-    <a href="https://github.com/yushichadao/github-chinese" target="_blank">github-chinese</a>
-    · v1.9.4.7
+    <span id="version">v1.9.5.0</span>
+    <span><a href="https://github.com/yushichadao/github-chinese" target="_blank" rel="noopener">源码与反馈</a></span>
   </footer>
   <script src="popup.js"></script>
 </body>

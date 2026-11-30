@@ -1,4 +1,4 @@
-# GitHub 中文化 · 浏览器扩展
+# GitHub中文化增强版 · 浏览器扩展
 
 把油猴脚本 `github-chinese-bilingual.user.js` 打包成 Chrome/Edge 扩展（Manifest V3），无需安装油猴或任何脚本管理器。
 

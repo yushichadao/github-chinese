@@ -1,4 +1,4 @@
-# GitHub 中文化插件 · 内地译法增强版
+# GitHub中文化增强版
 
 Fork 自 [maboloshi/github-chinese](https://github.com/maboloshi/github-chinese)，GPL-3.0。
 

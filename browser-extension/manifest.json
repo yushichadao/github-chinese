@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "GitHub 中文化 · 内地译法增强版",
-  "short_name": "GitHub 中文化",
-  "version": "1.9.4.7",
-  "description": "中文化 GitHub 界面，采用内地译法并补全未翻译词条；支持悬停提示、徽章与 404 插图翻译。无需安装油猴。",
+  "name": "GitHub中文化增强版",
+  "short_name": "GitHub中文化增强版",
+  "version": "1.9.5.0",
+  "description": "以英文为可信源，按内地译法增强 GitHub 全站与 Docs 的简体中文显示；保留品牌名、代码标识符与路径。支持悬停提示、徽章与 404 插图翻译，无需安装油猴。",
   "homepage_url": "https://github.com/yushichadao/github-chinese",
   "icons": {
     "16": "icons/icon16.png",
@@ -17,7 +17,7 @@
       "48": "icons/icon48.png",
       "128": "icons/icon128.png"
     },
-    "default_title": "GitHub 中文化设置"
+    "default_title": "GitHub中文化增强版设置"
   },
   "background": {
     "service_worker": "background.js"

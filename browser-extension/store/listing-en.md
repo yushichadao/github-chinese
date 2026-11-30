@@ -2,7 +2,7 @@
 
 ## Name
 
-GitHub Chinese · Mainland Edition
+GitHub Chinese Enhanced
 
 ## Short description (132 characters max)
 
@@ -10,7 +10,7 @@ Translate GitHub into Simplified Chinese with mainland terms, including tooltips
 
 ## Full description
 
-GitHub Chinese · Mainland Edition translates GitHub's interface into Simplified Chinese using terminology mainland developers actually use. Fork becomes 派生, Star becomes 星标, and Assignee becomes 负责人. Every string is curated, not machine translated.
+GitHub Chinese Enhanced translates GitHub's interface into Simplified Chinese using terminology mainland developers actually use. Fork becomes 派生, Star becomes 星标, and Assignee becomes 负责人. Every string is curated, not machine translated.
 
 What it does
 

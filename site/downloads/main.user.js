@@ -1,10 +1,10 @@
 // ==UserScript==
-// @name         GitHub 中文化插件 · 内地译法增强版
+// @name         GitHub中文化增强版
 // @namespace    https://github.com/yushichadao/github-chinese
-// @description  中文化 GitHub 界面，采用内地译法并补全未翻译词条。Fork 自 maboloshi/github-chinese，原作者楼教主(http://www.52cik.com/)。
+// @description  以英文为可信源，按内地译法增强 GitHub 全站与 Docs 的简体中文显示；保留品牌名、代码标识符与路径。Fork 自 maboloshi/github-chinese，原作者楼教主(http://www.52cik.com/)。
 // @copyright    2021, 沙漠之子 (https://maboloshi.github.io/Blog)
 // @icon         https://github.githubassets.com/pinned-octocat.svg
-// @version      1.9.4.7-zhcn-2
+// @version      1.9.5.0-zhcn-3
 // @author       沙漠之子（Fork 改造：yushichadao）
 // @license      GPL-3.0
 // @match        https://github.com/*
@@ -166,6 +166,125 @@
         `
     };
 
+    /* ======================= Fork: 全量文本治理（非逐句词条补丁） =======================
+     * GitHub 官方中文文档自带两类系统性问题，词库整句命中根本覆盖不全：
+     *   1) Markdown ** 加粗标记渲染残留，例如 “筛选器”**** 下拉菜单；
+     *   2) 沿用港台/旧译法，例如 存储库、受理人。
+     * 这里对整页中文文案做全量子串替换，不依赖整句命中词库。
+     * 只在含中文的文本上执行；代码块、路径、标识符由调用方排除。
+     * ==================================================================== */
+    const ZH_GLOBAL_REPLACEMENTS = [
+        // Docs 官方简体中文由机翻/AI 生成，以下按英文原文与内地习惯重写。
+        // 精确长句在前，通用术语在后，避免短规则先命中后留下半截机翻。
+        [/筛选和搜索议题以及拉取请求/g, '筛选和搜索议题与拉取请求'],
+        [/若要查找有关存储库\s*GitHub\s*的详细信息，可以筛选、排序和搜索与存储库相关的问题和拉取请求。/g,
+            '要查找 GitHub 上某个仓库的详细信息，可以筛选、排序和搜索与该仓库相关的议题和拉取请求。'],
+        [/有关存储库\s*GitHub\s*的详细信息/g, 'GitHub 上某个仓库的详细信息'],
+        [/与存储库相关的问题和拉取请求/g, '与该仓库相关的议题和拉取请求'],
+        [/选择计划(?=[：:])/g, '选择方案'],
+        [/Free, Pro, & Team/g, 'Free、Pro 和 Team'],
+        [/搜索或询问 Copilot/g, '搜索或向 Copilot 提问'],
+        [/为问题生成高级筛选器/g, '为议题构建高级筛选器'],
+        [/按问题字段筛选/g, '按议题字段筛选'],
+        [/按问题状态筛选/g, '按议题状态筛选'],
+        [/问题仪表板/g, '议题仪表板'],
+        [/问题列表/g, '议题列表'],
+        [/问题页面/g, '议题页'],
+        [/问题页/g, '议题页'],
+        [/问题和拉取请求/g, '议题和拉取请求'],
+        [/问题或拉取请求/g, '议题或拉取请求'],
+        [/问题类型/g, '议题类型'],
+        [/问题标签/g, '议题标签'],
+        [/问题字段/g, '议题字段'],
+        [/问题状态/g, '议题状态'],
+        [/问题模板/g, '议题模板'],
+        [/问题筛选器/g, '议题筛选器'],
+        [/问题搜索/g, '议题搜索'],
+        [/问题编号/g, '议题编号'],
+        [/编辑问题/g, '编辑议题'],
+        [/浏览子问题/g, '浏览子议题'],
+        [/固定问题/g, '固定议题'],
+        [/转移问题/g, '转移议题'],
+        [/关闭问题/g, '关闭议题'],
+        [/克隆问题/g, '克隆议题'],
+        [/转换草稿问题/g, '转换草稿议题'],
+        [/活动问题/g, '活动议题'],
+        [/审阅中/g, '审查中'],
+        [/按问题被关闭的原因/g, '按议题关闭原因'],
+        [/已关闭的问题/g, '已关闭的议题'],
+        [/打开问题/g, '已打开的议题'],
+        [/状态问题/g, '状态的议题'],
+        [/的问题的/g, '的议题的'],
+        [/的问题(?=$|[，。；：])/g, '的议题'],
+        [/查看所有问题\s*&\s*PR/g, '查看所有议题与拉取请求'],
+        [/和 PR(?=$|[，。；：])/g, '和拉取请求'],
+        [/将\s*PR\s*链接到问题/g, '将拉取请求链接到议题'],
+        [/创建问题/g, '创建议题'],
+        [/添加子问题/g, '添加子议题'],
+        [/分配问题/g, '分配议题'],
+        [/筛选问题/g, '筛选议题'],
+        [/管理问题/g, '管理议题'],
+        [/使用问题/g, '使用议题'],
+        [/关于问题/g, '关于议题'],
+        [/为问题/g, '为议题'],
+        [/过滤议题/g, '筛选议题'],
+        [/过滤拉取请求/g, '筛选拉取请求'],
+        [/其他阅读材料/g, '延伸阅读'],
+        [/被分派人/g, '负责人'],
+        [/分派人/g, '分配人'],
+        [/受理人/g, '负责人'],
+        [/审阅者/g, '审查者'],
+        [/单击/g, '点击'],
+        [/存储库/g, '仓库'],
+        [/“Issues”/g, '“议题”'],
+        [/“Pull requests”/g, '“拉取请求”'],
+        // 加粗标记渲染残留：只清紧邻中文标点/引号的星号串，
+        // 避免误伤代码或数学说明里夹在字母/数字之间的 ** 幂等运算符
+        [/([\u201c\u201d\u3001\u3002\uff0c\uff1b\uff1a\uff08\uff09\u4e00-\u9fff])\*{2,}[ \t]*/g, '$1'],
+        [/\*{2,}(?=[\u201c\u201d\u3001\u3002\uff0c\uff1b\uff1a\uff08\uff09\u4e00-\u9fff])/g, ''],
+    ];
+
+    /** 快速判断一段中文是否可能需要质量问题治理，避免全页无谓扫描。 */
+    const ZH_SANITIZE_HINT = /存储库|受理人|分派人|筛选和搜索议题以及|选择计划|搜索或询问|若要查找有关|与存储库相关的问题|问题(?:和|或|列表|页|字段|状态|类型|标签|仪表板|筛选器|搜索|模板|编号)|创建问题|添加子问题|分配问题|筛选问题|管理问题|使用问题|关于问题|为问题|编辑问题|浏览子问题|固定问题|转移问题|关闭问题|克隆问题|转换草稿问题|活动问题|已关闭的问题|打开问题|状态问题|的问题的|的问题|按问题被关闭|和 PR|审阅中|过滤议题|过滤拉取请求|& PR|其他阅读材料|审阅者|单击|\*{2,}|“Issues”|“Pull requests”/;
+    function needsTextSanitize(text) {
+        return typeof text === 'string' && /[\u3400-\u9fff]/.test(text) && ZH_SANITIZE_HINT.test(text);
+    }
+
+    function sanitizePageText(text) {
+        if (typeof text !== 'string' || !text) return text;
+        if (!/[\u3400-\u9fff]/.test(text)) return text;
+        let out = text;
+        for (const [pattern, replacement] of ZH_GLOBAL_REPLACEMENTS) {
+            out = out.replace(pattern, replacement);
+        }
+        return out;
+    }
+
+    /** 代码 / 用户输入里的星号和措辞必须原样保留 */
+    function isCodeLikeNode(node) {
+        const el = node && (node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement);
+        return !!el && !!el.closest?.('pre, code, kbd, samp, textarea, [class*="code-block"], [data-testid="code-view"]');
+    }
+
+    /**
+     * Fork: GitHub Docs 非中文语言页自动切到官方简体中文，
+     * 之后仍由本插件继续把官方中文页里残留的英文界面文案翻完。
+     */
+    function ensureChineseLocale() {
+        if (location.hostname !== 'docs.github.com') return;
+        if (!GM_getValue('auto_zh_docs', true)) return;
+        const seg = location.pathname.split('/')[1];
+        const known = ['en', 'es', 'fr', 'ja', 'ko', 'pt', 'ru', 'de', 'zh', 'cn'];
+        if (!known.includes(seg) || seg === 'zh') return;
+        // 防循环：同一路径本会话只自动跳一次，用户手动切回原文后不再强制
+        try {
+            if (sessionStorage.getItem('ghc-docs-locale-redirected') === location.pathname) return;
+            sessionStorage.setItem('ghc-docs-locale-redirected', location.pathname);
+        } catch (e) { /* 隐私模式下忽略 */ }
+        const target = location.pathname.replace(/^\/[a-z]{2}(?:-[A-Za-z]{2})?(?=\/)/, '/zh') + location.search + location.hash;
+        location.replace(target);
+    }
+
     /* =========================== 状态管理器 =========================== */
     const State = {
         // 功能开关
@@ -174,6 +293,7 @@
             enable_transDesc: GM_getValue("enable_transDesc", true),
             enable_missedTerms: GM_getValue("enable_missedTerms", false),
             enable_onurlchange: false,
+            auto_zh_docs: GM_getValue("auto_zh_docs", true),
         },
 
         // 当前运行时状态
@@ -221,7 +341,9 @@
 
     /* =========================== 初始化入口 =========================== */
     function init() {
+        ensureChineseLocale(); // 尽早把非中文 Docs 页切到 /zh/，避免先渲染英文再跳
         checkI18NLoaded();
+        setupTextSanitizer(); // 独立兜底：React 重渲染后继续清星号/旧译法
         initLangEnv();
         injectStyles();
         setupMenuCommands();
@@ -232,27 +354,127 @@
     }
 
     /**
+     * Fork: 独立的全量文本清理兜底。
+     * GitHub Docs 用 React 水合，正文可能在翻译遍历之后才渲染，或水合时把已改文本写回。
+     * 这个 Observer 只盯着“含星号/旧译法的中文文本节点”，清理后即静默，不影响翻译流程，
+     * 也不与 React  hydration 竞争（挂在一个离屏节点上，不观察整棵 body 的样式/结构变化）。
+     */
+    function setupTextSanitizer() {
+        const needsClean = needsTextSanitize;
+
+        const cleanTree = root => {
+            if (!root) return;
+            const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+            let node;
+            while ((node = walker.nextNode())) {
+                if (isCodeLikeNode(node)) continue;
+                if (!needsClean(node.nodeValue)) continue;
+                const cleaned = sanitizePageText(node.nodeValue);
+                if (cleaned !== node.nodeValue) node.nodeValue = cleaned;
+            }
+        };
+
+        const scanBody = () => {
+            if (!document.body) return 0;
+            let count = 0;
+            const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+            let node;
+            while ((node = walker.nextNode())) {
+                if (!needsClean(node.nodeValue)) continue;
+                count += 1;
+                if (isCodeLikeNode(node)) continue;
+                const cleaned = sanitizePageText(node.nodeValue);
+                if (cleaned !== node.nodeValue) node.nodeValue = cleaned;
+            }
+            return count;
+        };
+        // 持续扫描到稳定：React 水合可能远晚于 load，固定延时兜不住。
+        // 连续若干轮没有新残留即停止，上限 40 秒，避免常驻开销。
+        let stableRounds = 0;
+        let elapsed = 0;
+        const timer = setInterval(() => {
+            elapsed += 300;
+            if (scanBody() === 0) stableRounds += 1;
+            else stableRounds = 0;
+            if (stableRounds >= 20 || elapsed >= 60000) clearInterval(timer);
+        }, 300);
+        window.addEventListener('load', () => scanBody(), { once: true });
+
+        const observer = new MutationObserver(muts => {
+            for (const m of muts) {
+                if (m.type === 'characterData') {
+                    if (needsClean(m.target.nodeValue)) cleanTree(m.target.parentElement);
+                } else {
+                    for (const n of m.addedNodes) {
+                        if (n.nodeType === Node.TEXT_NODE) {
+                            if (needsClean(n.nodeValue) && n.parentElement) cleanTree(n.parentElement);
+                        } else if (n.nodeType === Node.ELEMENT_NODE) {
+                            cleanTree(n);
+                        }
+                    }
+                }
+            }
+        });
+        const attach = () => {
+            if (!document.body) return false;
+            observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+            return true;
+        };
+        if (!attach()) {
+            const wait = new MutationObserver(() => { if (attach()) wait.disconnect(); });
+            wait.observe(document, { childList: true });
+        }
+        State.textSanitizer = observer;
+    }
+
+    /**
      * 初始化并保护中文语言环境
      */
     function initLangEnv() {
-        // 设置初始语言
-        document.documentElement.lang = CONFIG.LANG;
+        // Fork: @run-at document-start 时 documentElement 可能尚未创建，
+        // 直接写 .lang 会抛 TypeError 并中断后续全部初始化（翻译遍历、Observer 都没挂上）。
+        // 这里等 documentElement 出现后再设置并挂监听。
+        const applyLang = () => {
+            if (!document.documentElement) return false;
+            if (document.documentElement.lang !== CONFIG.LANG) {
+                document.documentElement.lang = CONFIG.LANG;
+            }
+            return true;
+        };
 
-        // 监视语言属性变化，防止被改回英文
         const langObserver = new MutationObserver(() => {
-            // 如果检测到语言被改回英文，重新设置
-            if (document.documentElement.lang === "en") {
+            if (document.documentElement && document.documentElement.lang === 'en') {
                 document.documentElement.lang = CONFIG.LANG;
             }
         });
-        langObserver.observe(document.documentElement, { attributeFilter: ['lang'] });
+
+        let ready = applyLang();
+        if (ready) {
+            langObserver.observe(document.documentElement, { attributeFilter: ['lang'] });
+            return;
+        }
+
+        const waitRoot = new MutationObserver(() => {
+            if (!applyLang()) return;
+            langObserver.observe(document.documentElement, { attributeFilter: ['lang'] });
+            waitRoot.disconnect();
+        });
+        waitRoot.observe(document, { childList: true });
     }
 
     /**
      * 注入自定义样式到页面
      */
     function injectStyles() {
-        GM_addStyle(CONFIG.STYLES);
+        // Fork: document-start 时 head 可能尚未创建，GM_addStyle 内部 appendChild 会抛错
+        // 并中断后续初始化。head 就绪后再注入。
+        if (document.head) { GM_addStyle(CONFIG.STYLES); return; }
+        const waitHead = new MutationObserver(() => {
+            if (!document.head) return;
+            GM_addStyle(CONFIG.STYLES);
+            waitHead.disconnect();
+        });
+        waitHead.observe(document, { childList: true });
     }
 
     /**
@@ -1292,6 +1514,11 @@
     function handleTextNode(node) {
         // 文本域的子文本是它的默认值（用户内容），翻了就破坏编辑器内容（#727）
         if (node.parentElement?.tagName === 'TEXTAREA') return;
+        if (isCodeLikeNode(node)) return; // 代码、路径、标识符不参与全量治理
+        // Fork: 官方中文正文里存在 ** 渲染残留和港台旧译法，先全量清理再翻译。
+        // 直接改 nodeValue 会让后续 transText 基于清理后的文本命中词条。
+        const cleaned = sanitizePageText(node.nodeValue || '');
+        if (cleaned && cleaned !== node.nodeValue) node.nodeValue = cleaned;
         // Fork: 不能按 500 字符划门槛。GitHub 的 Cookie 声明整段只有 469 字符，
         // 旧逻辑会整段查词库失败后直接漏掉。只要一段里有多个句子就先拆句翻译，
         // 命中后返回；短句仍走原路径，避免无意义地重复查词库。
@@ -1512,9 +1739,14 @@
         const text = target[attrName];
         if (!text) return;
 
-        const result = transText(text);
+        // Docs 官方机翻也会写进 title / placeholder / aria-label / alt。
+        // 先做中文质量治理，再查英文词库；治理本身命中时也要写回。
+        const sanitized = sanitizePageText(text);
+        const result = transText(sanitized);
         if (result) {
             target[attrName] = result;
+        } else if (sanitized !== text) {
+            target[attrName] = sanitized;
         }
     }
 
@@ -1920,7 +2152,7 @@
         if (!CONFIG.DEV) return;
 
         // 切换菜单
-        const toggleLabel = `${State.featureSet.enable_missedTerms ? "禁用" : "启用"} 未命中词条记录`;
+        const toggleLabel = `未命中词条记录：${State.featureSet.enable_missedTerms ? "开" : "关"}`;
         State.dynamicMenus.toggle = GM_registerMenuCommand(toggleLabel, () => {
             const newState = !State.featureSet.enable_missedTerms;
             State.featureSet.enable_missedTerms = newState;
@@ -1995,9 +2227,9 @@
         const { label, key, callback } = config;
         let menuId;
 
-        // 生成菜单标签（根据当前状态）
+        // 菜单标签直接显示当前状态（开/关），一眼可辨，不用猜“启用/禁用”这类动作词
         const getMenuLabel = () =>
-            `${State.featureSet[key] ? "禁用" : "启用"} ${label}`;
+            `${label}：${State.featureSet[key] ? "开" : "关"}`;
 
         // 切换功能状态
         const toggle = () => {
@@ -2046,6 +2278,11 @@
                             .forEach(button => button.remove());
                     }
                 }
+            },
+            {
+                label: "Docs 自动切中文",
+                key: "auto_zh_docs",
+                callback: () => {}
             }
         ];
 

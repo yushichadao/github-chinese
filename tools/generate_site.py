@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "site"
 STORE = ROOT / "browser-extension" / "store"
 
-VERSION = "1.9.4.7"
+VERSION = "1.9.5.0"
 DEPLOY_URL = "https://cub3d-editor.cn/github-chinese/"
 MENU_URL = "https://cub3d-editor.cn/menu/"
 
@@ -73,8 +73,8 @@ def write_menu_card():
     html = """<!-- 添加到 https://cub3d-editor.cn/menu/ 的“全部项目”网格末尾 -->
 <a class="card" href="https://cub3d-editor.cn/github-chinese/" target="_blank" rel="noopener">
   <div class="card-top"><span class="num">43</span><span class="ico">GH</span></div>
-  <h3 class="title">GitHub 中文化</h3>
-  <p class="desc">把 GitHub 界面完整译成简体中文，采用内地译法，补全悬停提示、徽章与 404 插图。提供油猴脚本与浏览器扩展。</p>
+  <h3 class="title">GitHub中文化增强版</h3>
+  <p class="desc">以英文为可信源，按内地译法增强 GitHub 全站与 Docs 的简体中文显示；补全悬停提示、徽章与 404 插图。提供油猴脚本与浏览器扩展。</p>
   <div class="tags"><span class="tag">浏览器扩展 / 油猴脚本</span></div>
 </a>
 """

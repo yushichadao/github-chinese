@@ -90,10 +90,19 @@
 
     /* 菜单命令：注册到 background，由 popup 展示；点击时 background 回传 id 触发回调 */
     var menuCallbacks = {};
+    var menuLabels = {};
     var menuIdSeq = 0;
+    /* 同一回调（开关的 toggle 函数）复用同一个 id：切换时只是更新标签，
+     * 避免每次注销再注册都换 id，导致 popup 缓存的旧 id 下次点击失效。 */
+    var callbackIds = (typeof WeakMap === 'function') ? new WeakMap() : null;
     window.GM_registerMenuCommand = function (label, callback) {
-        var id = ++menuIdSeq;
+        var id = callbackIds && callbackIds.has(callback) ? callbackIds.get(callback) : 0;
+        if (!id) {
+            id = ++menuIdSeq;
+            if (callbackIds) callbackIds.set(callback, id);
+        }
         menuCallbacks[id] = callback;
+        menuLabels[id] = label;
         try {
             chrome.runtime.sendMessage({ __ghcnMenuRegister: true, id: id, label: label });
         } catch (e) { /* noop */ }
@@ -102,6 +111,7 @@
 
     window.GM_unregisterMenuCommand = function (id) {
         delete menuCallbacks[id];
+        delete menuLabels[id];
         try {
             chrome.runtime.sendMessage({ __ghcnMenuUnregister: true, id: id });
         } catch (e) { /* noop */ }
@@ -121,22 +131,34 @@
         try {
             chrome.runtime.sendMessage({
                 __ghcnNotify: true,
-                title: opt.title || 'GitHub 中文化',
+                title: opt.title || 'GitHub中文化增强版',
                 message: opt.text || opt.message || '',
                 timeout: opt.timeout || 4000
             });
         } catch (e) { /* noop */ }
     };
 
-    window.GM_info = { script: { version: '1.9.4.7-zhcn-2-ext' } };
+    window.GM_info = { script: { version: '1.9.5.0-zhcn-3-ext' } };
 
-    /* background 转发来的菜单点击 → 触发已注册的回调 */
+    /* popup 直接向本页查询菜单：不依赖 background 按 tab 缓存，
+     * 绕开 document_start 注册时 sender.tab 尚未就绪导致菜单丢失的问题。 */
     if (window.chrome && chrome.runtime && chrome.runtime.onMessage) {
-        chrome.runtime.onMessage.addListener(function (msg) {
-            if (!msg || msg.__ghcnMenuClick !== true) return;
-            var cb = menuCallbacks[msg.id];
-            if (cb) {
-                try { cb(); } catch (e) { console.error('[GHCN] 菜单回调出错', e); }
+        chrome.runtime.onMessage.addListener(function (msg, sender, sendResponse) {
+            if (!msg) return;
+            if (msg.__ghcnMenuQuery === true) {
+                var list = Object.keys(menuCallbacks).map(function (id) {
+                    return { id: Number(id), label: menuLabels[id] || '' };
+                });
+                if (typeof sendResponse === 'function') sendResponse({ menus: list });
+                return true;
+            }
+            if (msg.__ghcnMenuClick === true) {
+                var cb = menuCallbacks[msg.id];
+                if (cb) {
+                    try { cb(); } catch (e) { console.error('[GHCN] 菜单回调出错', e); }
+                }
+                if (typeof sendResponse === 'function') sendResponse({ ok: !!cb });
+                return true;
             }
         });
     }
