@@ -5,8 +5,8 @@
       "title": "全合一油猴脚本",
       "category": "浏览器扩展 / 油猴脚本",
       "version": "1.9.4.7",
-      "size": 3433884,
-      "sha256": "dbe96a2142e80e7a079f171712bd52762386f2129305459fd771a9d6f83b5be0",
+      "size": 3387504,
+      "sha256": "b545df9cf5a51578e8505cefbbcd9b4dc19ac9e1c601d50229f80bcb064c3c51",
       "url": "downloads/github-chinese-bilingual.user.js"
     },
     "github-chinese-extension.zip": {
@@ -21,16 +21,16 @@
       "title": "模块化主脚本",
       "category": "油猴脚本",
       "version": "1.9.4.7",
-      "size": 92530,
-      "sha256": "94f2a11e08ff7be700ecd3ee8197e89fb3751457256ec4d10b418de851f7ca45",
+      "size": 90469,
+      "sha256": "f585b4b1802c1cde9c610a222abb84fb6634af11bdddbb6d9d252ec94a6fd797",
       "url": "downloads/main.user.js"
     },
     "bilingual-patch.js": {
       "title": "内地译法补丁",
       "category": "油猴脚本",
       "version": "1.9.4.7",
-      "size": 1137543,
-      "sha256": "5b067bb68182e6012cfd1811c29836e935aec536ab069b34c149ecdabe330b1e",
+      "size": 1124834,
+      "sha256": "11e4bf4814b04d14d4e1de247d36b9f91bac520fccc14f6098fce8f61b5d757a",
       "url": "downloads/bilingual-patch.js"
     }
   }

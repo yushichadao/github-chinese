@@ -40,7 +40,13 @@ def copy_assets():
     shutil.copy2(ROOT / "docs" / "privacy-policy.html", SITE / "privacy-policy.html")
 
     for name, _, _ in DOWNLOADS:
-        shutil.copy2(ROOT / name, SITE / "downloads" / name)
+        src = ROOT / name
+        dst = SITE / "downloads" / name
+        shutil.copy2(src, dst)
+        # GitHub 会把文本入库为 LF；下载页的 size/sha256 也按 LF 字节生成，
+        # 否则 Windows 工作区的 CRLF 会让远端文件与元数据不一致。
+        if name.endswith(".js"):
+            dst.write_bytes(dst.read_bytes().replace(b"\r\n", b"\n"))
     for name in SCREENSHOTS:
         shutil.copy2(STORE / "screenshots" / name, SITE / "assets" / "screenshots" / name)
 
