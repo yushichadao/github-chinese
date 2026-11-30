@@ -44738,6 +44738,7 @@ defineI18nPage(I18N["zh-CN"], "repository/agents", () => ({
         initLangEnv();
         injectStyles();
         setupMenuCommands();
+        setupPopupFeatureListener();
         watchReactCommits();
         setupInitTrans();
         setupUrlChangeListener();
@@ -46682,6 +46683,34 @@ defineI18nPage(I18N["zh-CN"], "repository/agents", () => ({
 
         // 初始化动态菜单
         refreshMenuStates();
+    }
+
+    /**
+     * 弹窗开关兜底：gm-shim 直接改 GM 值后会派发这个事件。
+     * 即使主脚本没有注册菜单（例如 Docs 中文页路径未命中词库），
+     * 弹窗里的三个开关也能即时生效。
+     */
+    function setupPopupFeatureListener() {
+        window.addEventListener('ghcn-feature-toggle', event => {
+            const detail = event && event.detail;
+            if (!detail || !Object.prototype.hasOwnProperty.call(State.featureSet, detail.key)) return;
+            const value = !!detail.value;
+            State.featureSet[detail.key] = value;
+            GM_setValue(detail.key, value);
+
+            if (detail.key === 'enable_RegExp') {
+                resetTransCache();
+                if (value && State.pageConfig) traversePage('弹窗开关触发遍历');
+            } else if (detail.key === 'enable_transDesc') {
+                if (value) {
+                    mountDescButton();
+                } else {
+                    document.querySelectorAll('.translate-button')
+                        .forEach(button => button.remove());
+                }
+            }
+            refreshMenuStates();
+        });
     }
 
     /* =========================== 启动 =========================== */

@@ -1,11 +1,47 @@
-/* popup：直接向当前标签页的 content script 查询菜单与状态。
- * 不依赖 background 的按 tab 缓存——content script 在 document_start 注册时
- * sender.tab 可能尚未就绪，导致缓存为空、菜单点了没反应。 */
+/* popup：直接向当前标签页的 content script 查询状态与功能开关。
+ * 站点识别只看 URL 主机名，不看菜单是否返回：Docs 官方中文页同样需要重译，
+ * 不能因为页面已经是中文就显示“无需汉化”。 */
 (function () {
     'use strict';
 
     var list = document.getElementById('menu-list');
     var statusText = document.getElementById('status-text');
+
+    var FEATURES = [
+        { id: 'enable_RegExp', name: '正则功能' },
+        { id: 'enable_transDesc', name: '描述翻译' },
+        { id: 'auto_zh_docs', name: 'Docs 自动切中文' }
+    ];
+
+    var SUPPORTED_HOSTS = [
+        'github.com', 'docs.github.com', 'skills.github.com', 'gist.github.com',
+        'education.github.com', 'www.githubstatus.com', 'learn.github.com',
+        'au.githubstatus.com', 'eu.githubstatus.com', 'jp.githubstatus.com',
+        'us.githubstatus.com', 'github.blog', 'help.github.com', 'support.github.com',
+        'cli.github.com', 'github.community', 'githubuniverse.com', 'github.careers',
+        'www.github.careers', 'codeql.github.com', 'resources.github.com',
+        'shop.github.com', 'thegithubshop.com', 'githubstatus.com', 'github.co',
+        'copilot.github.trust.page', 'ghec.github.trust.page'
+    ];
+
+    function getHost(tab) {
+        try { return new URL(tab.url || '').hostname || '当前页面'; }
+        catch (e) { return '当前页面'; }
+    }
+
+    function isSupported(host) {
+        return SUPPORTED_HOSTS.indexOf(host.toLowerCase()) !== -1;
+    }
+
+    function setStatus(host) {
+        if (host === 'docs.github.com') {
+            statusText.textContent = '扩展已启用，正在重译 Docs 中文页';
+        } else if (isSupported(host)) {
+            statusText.textContent = '扩展已启用，正在增强 ' + host + ' 中文显示';
+        } else {
+            statusText.textContent = '扩展已启用，' + host + ' 无需汉化';
+        }
+    }
 
     function splitLabel(label) {
         var m = /^(.*?)\s*[：:]\s*(开|关)$/.exec(label || '');
@@ -13,7 +49,7 @@
         return { name: label || '功能', on: null };
     }
 
-    function toggleRow(item, tabId) {
+    function makeRow(item, tabId, activate) {
         var row = document.createElement('div');
         row.className = 'item';
         row.setAttribute('role', 'button');
@@ -38,54 +74,88 @@
         row.appendChild(main);
         row.appendChild(sw);
 
-        var activate = function () {
-            chrome.tabs.sendMessage(tabId, { __ghcnMenuClick: true, id: item.id }, function () {
-                void chrome.runtime.lastError;
-            });
-            // 不关闭 popup：等 content script 更新完，再拉一次状态刷新。
-            setTimeout(query, 250);
+        var fire = function () {
+            activate(function () { setTimeout(query, 250); });
         };
-        row.addEventListener('click', activate);
+        row.addEventListener('click', fire);
         row.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activate(); }
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fire(); }
         });
         return row;
     }
 
-    function render(menus, tab, tabId) {
-        var keys = Object.keys(menus || {});
-        if (!keys.length) return;
+    function menuRow(item, tabId) {
+        return makeRow(item, tabId, function (done) {
+            chrome.tabs.sendMessage(tabId, { __ghcnMenuClick: true, id: item.id }, function () {
+                void chrome.runtime.lastError;
+                done();
+            });
+        });
+    }
+
+    function featureRow(item, tabId) {
+        return makeRow(item, tabId, function (done) {
+            chrome.tabs.sendMessage(tabId, {
+                __ghcnFeatureToggle: true,
+                key: item.id,
+                value: !item.on
+            }, function () {
+                void chrome.runtime.lastError;
+                done();
+            });
+        });
+    }
+
+    function renderFeatures(features, tabId) {
         list.innerHTML = '';
-        var host = '当前页面';
-        try { host = new URL(tab.url || '').hostname || host; } catch (e) { /* 忽略 */ }
-        statusText.textContent = '正在处理 ' + host + '，打开页面即自动汉化';
-        keys.forEach(function (id) {
+        FEATURES.forEach(function (def) {
+            var value = features && Object.prototype.hasOwnProperty.call(features, def.id)
+                ? features[def.id] : true;
+            list.appendChild(featureRow({ id: def.id, name: def.name, on: !!value }, tabId));
+        });
+    }
+
+    function renderMenus(menus, tabId) {
+        list.innerHTML = '';
+        Object.keys(menus).forEach(function (id) {
             var item = splitLabel(menus[id]);
             item.id = Number(id);
-            list.appendChild(toggleRow(item, tabId));
+            list.appendChild(menuRow(item, tabId));
         });
     }
 
     function showEmpty(tab) {
-        var host = '非支持站点';
-        try { host = new URL(tab.url || '').hostname || host; } catch (e) { /* 忽略 */ }
-        statusText.textContent = '扩展已启用，' + host + ' 无需汉化';
-        list.innerHTML = '<div class="empty">当前页面没有可切换的功能。<br>在 GitHub、Gist、Docs 等页面打开即可使用。</div>';
+        var host = getHost(tab);
+        list.innerHTML = '<div class="empty">内容脚本正在加载，刷新页面后即可使用开关。<br>' +
+            'Docs 中文页也会按内地译法重译，不只是非中文页跳转。</div>';
     }
 
     function query() {
         chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
             var tab = tabs && tabs[0];
             if (!tab) return;
-            chrome.tabs.sendMessage(tab.id, { __ghcnMenuQuery: true }, function (resp) {
-                var err = chrome.runtime.lastError;
-                if (err || !resp || !resp.menus || !resp.menus.length) {
-                    showEmpty(tab);
+            var host = getHost(tab);
+            setStatus(host);
+
+            // 新协议：直接向内容脚本查询功能状态。即使主脚本没有注册菜单，开关也能显示。
+            chrome.tabs.sendMessage(tab.id, { __ghcnStatusQuery: true }, function (statusResp) {
+                var statusErr = chrome.runtime.lastError;
+                if (!statusErr && statusResp && statusResp.features) {
+                    renderFeatures(statusResp.features, tab.id);
                     return;
                 }
-                var menus = {};
-                resp.menus.forEach(function (m) { menus[m.id] = m.label; });
-                render(menus, tab, tab.id);
+
+                // 兼容旧协议：从已注册菜单读取状态。
+                chrome.tabs.sendMessage(tab.id, { __ghcnMenuQuery: true }, function (resp) {
+                    var err = chrome.runtime.lastError;
+                    if (err || !resp || !resp.menus || !resp.menus.length) {
+                        showEmpty(tab);
+                        return;
+                    }
+                    var menus = {};
+                    resp.menus.forEach(function (m) { menus[m.id] = m.label; });
+                    renderMenus(menus, tab.id);
+                });
             });
         });
     }

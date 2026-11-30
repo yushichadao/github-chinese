@@ -145,6 +145,31 @@
     if (window.chrome && chrome.runtime && chrome.runtime.onMessage) {
         chrome.runtime.onMessage.addListener(function (msg, sender, sendResponse) {
             if (!msg) return;
+
+            /* 功能状态兜底：不依赖主脚本是否成功注册菜单，popup 也能读到三个开关。 */
+            if (msg.__ghcnStatusQuery === true) {
+                if (typeof sendResponse === 'function') sendResponse({
+                    features: {
+                        enable_RegExp: window.GM_getValue('enable_RegExp', true),
+                        enable_transDesc: window.GM_getValue('enable_transDesc', true),
+                        auto_zh_docs: window.GM_getValue('auto_zh_docs', true)
+                    },
+                    host: window.location.hostname
+                });
+                return true;
+            }
+            if (msg.__ghcnFeatureToggle === true && msg.key) {
+                var value = !!msg.value;
+                window.GM_setValue(msg.key, value);
+                try {
+                    window.dispatchEvent(new CustomEvent('ghcn-feature-toggle', {
+                        detail: { key: msg.key, value: value }
+                    }));
+                } catch (e) { /* 老浏览器不支持 CustomEvent 时，下次刷新仍会读取到新值 */ }
+                if (typeof sendResponse === 'function') sendResponse({ ok: true, key: msg.key, value: value });
+                return true;
+            }
+
             if (msg.__ghcnMenuQuery === true) {
                 var list = Object.keys(menuCallbacks).map(function (id) {
                     return { id: Number(id), label: menuLabels[id] || '' };
