@@ -45,11 +45,7 @@ for (const fileName of localeFiles) {
     });
 }
 
-for (const fileName of [
-    'locals.js',
-    'locals_zh-TW.js',
-    'locals(greasyfork).js',
-]) {
+for (const fileName of ['locals.js']) {
     test(`${fileName} completely skips pull-request commit messages`, () => {
         const config = loadConfig(fileName);
 

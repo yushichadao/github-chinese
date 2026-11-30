@@ -28,7 +28,7 @@ Everything runs locally by default. The extension does not upload page content, 
 
 Open source
 
-Based on maboloshi/github-chinese, licensed under GPL-3.0. Source, changelog and support: https://github.com/yushichadao/github-chinese
+Licensed under GPL-3.0, building on upstream open-source work. See the repository LICENSE. Source, changelog and support: https://github.com/yushichadao/github-chinese
 
 ## Suggested categories
 

@@ -4,12 +4,7 @@ const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
 
-const runtimeScripts = [
-    'main.user.js',
-    'main(nju.edu).user.js',
-    'main_zh-TW.user.js',
-    'main(greasyfork).user.js',
-];
+const runtimeScripts = ['main.user.js'];
 
 const mainScriptPath = path.join(__dirname, '..', 'main.user.js');
 const mainSource = fs.readFileSync(mainScriptPath, 'utf8');
@@ -130,15 +125,7 @@ for (const fileName of runtimeScripts) {
     });
 
     test(`${fileName} keeps the description translate button mounted`, () => {
-        const source = fs.readFileSync(path.join(__dirname, '..', fileName), 'utf8');
-
-        if (fileName === 'main(greasyfork).user.js') {
-            assert.match(
-                source,
-                /if \(page === "repository"\) \{[^}]{0,120}transDesc\(REPOSITORY_DESC_SELECTOR\)/,
-                `${fileName} should re-mount the description button on mutations`,
-            );
-        } else if (fileName === 'main.user.js') {
+        const source = fs.readFileSync(path.join(__dirname, '..', fileName), 'utf8');        if (fileName === 'main.user.js') {
             // 首次载入与 Turbo 换页共用 applyPage：载入 / 导航后挂一次；
             // React 之后替换侧栏时，由碰了描述节点的突变批次补挂
             assert.match(
@@ -169,32 +156,7 @@ for (const fileName of runtimeScripts) {
             assert.ok(
                 !source.includes('enable_descRearm'),
                 `${fileName} should not expose a behavior switch for re-mounting`,
-            );
-        } else if (fileName === 'main(nju.edu).user.js' || fileName === 'main_zh-TW.user.js') {
-            // 衍生脚本尚未接入统一入口，仍是载入 + 导航两处各自强制核对
-            const traditional = fileName === 'main_zh-TW.user.js';
-            const loadLabel = traditional ? '描述翻譯' : '描述翻译';
-            const firstLabel = traditional ? '描述按鈕' : '描述按钮';
-            assert.match(
-                source,
-                new RegExp(`safe\\(mountDescButton, '${loadLabel}'\\)\\(true\\)`),
-                `${fileName} should mount the description button on load/navigation`,
-            );
-            assert.match(
-                source,
-                new RegExp(`safe\\(mountDescButton, '${firstLabel}'\\)\\(true\\)`),
-                `${fileName} should mount the description button on first load`,
-            );
-            assert.match(
-                source,
-                /mountDescButton\(\);[\s\S]{0,240}?takeRecords\(\)/,
-                `${fileName} should re-mount after mutations and drop its own records`,
-            );
-            assert.ok(
-                !source.includes('enable_descRearm'),
-                `${fileName} should not expose a behavior switch for re-mounting`,
-            );
-        } else {
+            );        } else {
             assert.match(
                 source,
                 /State\.featureSet\?\.enable_transDesc[\s\S]{0,240}?transDesc\(descSelector\)/,
@@ -282,7 +244,7 @@ test('transDesc re-attaches the button after React replaces the description node
     assert.equal(secondElement.nextElementSibling, document.created[1]);
 });
 
-for (const fileName of ['main.user.js', 'main(nju.edu).user.js', 'main_zh-TW.user.js']) {
+for (const fileName of ['main.user.js']) {
     test(`${fileName} skips re-mount when the translation result is already shown`, () => {
         const source = fs.readFileSync(path.join(__dirname, '..', fileName), 'utf8');
 

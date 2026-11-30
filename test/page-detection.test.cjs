@@ -1,6 +1,6 @@
 // #809 / #812：Turbo 导航后 analytics-location 短暂缺失，仓库页必须仍被识别
 //
-// 只覆盖主脚本。衍生脚本（greasyfork / zh-TW / nju）尚未同步，等主脚本验证完再补。
+// 覆盖主脚本的页面识别逻辑。
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

@@ -1,0 +1,50 @@
+{
+  "01-github-home": {
+    "url": "https://github.com/",
+    "shot": "C:\\Users\\yushi\\WorkBuddy\\2026-11-29-20-04-17\\github-chinese\\screenshots\\audit\\01-github-home.png"
+  },
+  "02-pricing": {
+    "url": "https://github.com/pricing",
+    "shot": "C:\\Users\\yushi\\WorkBuddy\\2026-11-29-20-04-17\\github-chinese\\screenshots\\audit\\02-pricing.png"
+  },
+  "03-features": {
+    "url": "https://github.com/features",
+    "shot": "C:\\Users\\yushi\\WorkBuddy\\2026-11-29-20-04-17\\github-chinese\\screenshots\\audit\\03-features.png"
+  },
+  "04-copilot": {
+    "url": "https://github.com/features/copilot",
+    "shot": "C:\\Users\\yushi\\WorkBuddy\\2026-11-29-20-04-17\\github-chinese\\screenshots\\audit\\04-copilot.png"
+  },
+  "05-security": {
+    "url": "https://github.com/security",
+    "shot": "C:\\Users\\yushi\\WorkBuddy\\2026-11-29-20-04-17\\github-chinese\\screenshots\\audit\\05-security.png"
+  },
+  "06-docs": {
+    "url": "https://docs.github.com/zh",
+    "shot": "C:\\Users\\yushi\\WorkBuddy\\2026-11-29-20-04-17\\github-chinese\\screenshots\\audit\\06-docs.png"
+  },
+  "07-gist": {
+    "url": "https://gist.github.com/starred",
+    "shot": "C:\\Users\\yushi\\WorkBuddy\\2026-11-29-20-04-17\\github-chinese\\screenshots\\audit\\07-gist.png"
+  },
+  "08-status": {
+    "url": "https://www.githubstatus.com/",
+    "shot": "C:\\Users\\yushi\\WorkBuddy\\2026-11-29-20-04-17\\github-chinese\\screenshots\\audit\\08-status.png"
+  },
+  "09-blog": {
+    "url": "https://github.blog/",
+    "shot": "C:\\Users\\yushi\\WorkBuddy\\2026-11-29-20-04-17\\github-chinese\\screenshots\\audit\\09-blog.png"
+  },
+  "10-universe": {
+    "url": "https://githubuniverse.com/",
+    "shot": "C:\\Users\\yushi\\WorkBuddy\\2026-11-29-20-04-17\\github-chinese\\screenshots\\audit\\10-universe.png"
+  },
+  "11-cookie-settings": {
+    "url": "https://github.com/cookie_settings",
+    "shot": "C:\\Users\\yushi\\WorkBuddy\\2026-11-29-20-04-17\\github-chinese\\screenshots\\audit\\11-cookie-settings.png"
+  },
+  "12-privacy": {
+    "url": "https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement",
+    "shot": "C:\\Users\\yushi\\WorkBuddy\\2026-11-29-20-04-17\\github-chinese\\screenshots\\audit\\12-privacy.png"
+  }
+}

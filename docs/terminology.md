@@ -2,7 +2,7 @@
 
 `locals.js` 有 6.9 万条词条、1.4 万个唯一英文键。同一个英文键在不同页面被译成两种写法的现象很难靠肉眼发现，也很难靠 review 拦住。
 
-本机制只做三件事：**把「正确译法」写成一张表**（`docs/terms.json`）、**用脚本按表校验词库**（`script/check-terms.mjs`）、**用基线只拦新增**（`docs/terms-baseline.json`）。zh-TW 侧的 `t2s_rules.conf` 是同一思路的先例，只是它负责简繁转换，这里负责译法裁决。
+本机制只做三件事：**把「正确译法」写成一张表**（`docs/terms.json`）、**用脚本按表校验词库**（`script/check-terms.mjs`）、**用基线只拦新增**（`docs/terms-baseline.json`）。这套机制负责译法裁决。
 
 ## 现状（2026-11 扫描）
 
@@ -219,7 +219,7 @@ node script/analyze-variants.mjs --scan 20                       # 短键多译�
 ## 局限（已知，不打算用工具解决）
 
 - 只覆盖 `locals.js`；`main.user.js` 里硬编码的界面文案暂未纳入。
-- 不校验 `locals_zh-TW.js`：它由 opencc + `t2s_rules.conf` 生成，术语归属那边。
+- 只校验简体的 `locals.js`。
 - 被 spread/别名合并的段落无法表达多语境译法，只能统一或拆段（见上）。
 - 报告里的「行号近似」来自 `...I18N["zh-CN"]["x"]["static"]` 展开运算符：词条内容其实写在被展开的段落里。
 - 不做自动改写：中文替换会改坏语义（「问题」≠「议题」），机器只守门，裁决留在表里。

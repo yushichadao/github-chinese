@@ -31,19 +31,9 @@ test('Simplified Chinese contributor periods use the page-specific full phrase r
     assert.equal(translateWithRules('Last 24 months', rules), '最后 24 个月');
 });
 
-test('Traditional Chinese contributor periods use the page-specific full phrase rule', () => {
-    const locale = loadLocale('locals_zh-TW.js', 'zh-TW');
-    const rules = locale['repository/graphs/contributors'].regexp;
-
-    assert.equal(translateWithRules('Last 6 months', rules), '最後 6 個月');
-    assert.equal(translateWithRules('Last 12 months', rules), '最後 12 個月');
-    assert.equal(translateWithRules('Last 24 months', rules), '最後 24 個月');
-});
 
 for (const [fileName, localeName, expected] of [
     ['locals.js', 'zh-CN', '查看所有用户的提交'],
-    ['locals(greasyfork).js', 'zh-CN', '查看所有用户的提交'],
-    ['locals_zh-TW.js', 'zh-TW', '查看所有用戶的提交'],
 ]) {
     test(`${fileName} retains the commits menu footer translation`, () => {
         const locale = loadLocale(fileName, localeName);

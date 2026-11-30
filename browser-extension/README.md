@@ -16,7 +16,7 @@
 ## 功能
 
 - 自动汉化 GitHub 界面，采用内地译法（Star=星标、Fork=派生、Issue=议题 等）
-- 补全上游词库未覆盖的文案，修正相对时间与日期翻译
+- 补全基础词库未覆盖的文案，修正相对时间与日期翻译
 - 图片里的英文（404 插图、shields.io 徽章）运行时替换
 - 悬停标签（title / aria-label）翻译
 - Markdown 正文（README）里的图片标签属于作者内容，不翻译
@@ -63,4 +63,4 @@ cp github-chinese-bilingual.user.js browser-extension/github-chinese-bilingual.u
 
 ## 许可
 
-GPL-3.0，与原项目一致。
+以 GPL-3.0 许可发布，合规继承上游开源成果，详见仓库根目录 `LICENSE`。

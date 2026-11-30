@@ -51,7 +51,7 @@ node tools\perf\bench.mjs
 node tools\perf\bench.mjs --baseline tools\perf\baseline\1.9.4.4.json
 node tools\perf\bench.mjs --out reports\step-1.json
 node tools\perf\bench.mjs --main reports\head-main.user.js
-node tools\perf\bench.mjs --url https://github.com/maboloshi/github-chinese/issues
+node tools\perf\bench.mjs --url https://github.com/yushichadao/github-chinese/issues
 ```
 
 五个场景：页面加载 → 导航 hover → 用户菜单 Portal → 搜索弹层连续输入 → 菜单连开连关 ×3 →

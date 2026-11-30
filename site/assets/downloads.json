@@ -5,24 +5,24 @@
       "title": "全合一油猴脚本",
       "category": "浏览器扩展 / 油猴脚本",
       "version": "1.9.5.0",
-      "size": 3405486,
-      "sha256": "6b08a73952da72fa172a08aeba15c038707b6d25113129321e95a271ee2da506",
+      "size": 3405525,
+      "sha256": "5c616d1afad8044e300383e4a625ed2f999c11caeb5c7de6425da4af531fba6e",
       "url": "downloads/github-chinese-bilingual.user.js"
     },
     "github-chinese-extension.zip": {
       "title": "Chrome / Edge 扩展包",
       "category": "浏览器扩展",
       "version": "1.9.5.0",
-      "size": 1007748,
-      "sha256": "92228eb93dc4ce4318c1203e35db53d090cecc54693f83704e41811aa87a9d37",
+      "size": 1012477,
+      "sha256": "26523be40ecce61a82ecfefbc382d38b57795dcd3c5168997a87e1f110f34ce3",
       "url": "downloads/github-chinese-extension.zip"
     },
     "main.user.js": {
       "title": "模块化主脚本",
       "category": "油猴脚本",
       "version": "1.9.5.0",
-      "size": 103493,
-      "sha256": "3b3bb63049ce72178576b743fced6e3fe6cb7d1449d596ba3420bb7df6390197",
+      "size": 103523,
+      "sha256": "fcb1e3bb70172977e8392ffb3f9179dc51dab834c80959db3070ae81ac0e8742",
       "url": "downloads/main.user.js"
     },
     "bilingual-patch.js": {

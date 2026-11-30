@@ -50,6 +50,7 @@ def main():
         for rel in RUNTIME_FILES:
             z.write(EXT / rel, rel)
         z.write(ROOT / "LICENSE", "LICENSE")
+        z.write(ROOT / "NOTICE", "NOTICE")
 
     with zipfile.ZipFile(ZIP) as z:
         bad = z.testzip()

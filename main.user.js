@@ -1,11 +1,11 @@
 // ==UserScript==
 // @name         GitHub中文化增强版
 // @namespace    https://github.com/yushichadao/github-chinese
-// @description  以英文为可信源，按内地译法增强 GitHub 全站与 Docs 的简体中文显示；保留品牌名、代码标识符与路径。Fork 自 maboloshi/github-chinese，原作者楼教主(http://www.52cik.com/)。
-// @copyright    2021, 沙漠之子 (https://maboloshi.github.io/Blog)
+// @description  以英文为可信源，按内地译法增强 GitHub 全站与 Docs 的简体中文显示；保留品牌名、代码标识符与路径。基于开源成果深度改造。
+// @copyright    2021, 沙漠之子 (https://maboloshi.github.io/Blog)；改造与新增部分 Copyright (c) 2026 yushichadao
 // @icon         https://github.githubassets.com/pinned-octocat.svg
 // @version      1.9.5.0-zhcn-3
-// @author       沙漠之子（Fork 改造：yushichadao）
+// @author       yushichadao（基于沙漠之子 / 楼教主的开源成果深度改造）
 // @license      GPL-3.0
 // @match        https://github.com/*
 // @match        https://githubstatus.com/*
@@ -34,7 +34,7 @@
 // @match        https://gist.github.com/*
 // @match        https://education.github.com/*
 // @match        https://www.githubstatus.com/*
-// @require      https://raw.githubusercontent.com/maboloshi/github-chinese/gh-pages/locals.js?v1.9.4.6-2026-11-21
+// @require      https://raw.githubusercontent.com/yushichadao/github-chinese/gh-pages/locals.js?v1.9.5.0
 // @run-at       document-start
 // @grant        GM_addStyle
 // @grant        GM_xmlhttpRequest
