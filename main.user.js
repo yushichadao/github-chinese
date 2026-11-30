@@ -4,10 +4,32 @@
 // @description  中文化 GitHub 界面，采用内地译法并补全未翻译词条。Fork 自 maboloshi/github-chinese，原作者楼教主(http://www.52cik.com/)。
 // @copyright    2021, 沙漠之子 (https://maboloshi.github.io/Blog)
 // @icon         https://github.githubassets.com/pinned-octocat.svg
-// @version      1.9.4.6-zhcn-2
+// @version      1.9.4.7-zhcn-2
 // @author       沙漠之子（Fork 改造：yushichadao）
 // @license      GPL-3.0
 // @match        https://github.com/*
+// @match        https://githubstatus.com/*
+// @match        https://github.co/*
+// @match        https://copilot.github.trust.page/*
+// @match        https://ghec.github.trust.page/*
+// @match        https://learn.github.com/*
+// @match        https://au.githubstatus.com/*
+// @match        https://eu.githubstatus.com/*
+// @match        https://jp.githubstatus.com/*
+// @match        https://us.githubstatus.com/*
+// @match        https://github.blog/*
+// @match        https://help.github.com/*
+// @match        https://support.github.com/*
+// @match        https://cli.github.com/*
+// @match        https://github.community/*
+// @match        https://githubuniverse.com/*
+// @match        https://github.careers/*
+// @match        https://www.github.careers/*
+// @match        https://codeql.github.com/*
+// @match        https://resources.github.com/*
+// @match        https://shop.github.com/*
+// @match        https://thegithubshop.com/*
+// @match        https://docs.github.com/*
 // @match        https://skills.github.com/*
 // @match        https://gist.github.com/*
 // @match        https://education.github.com/*
@@ -56,9 +78,15 @@
         DEV: false, // 默认不开启开发者模式
         PAGE_MAP: { // 站点域名 -> 类型映射
             'gist.github.com': 'gist',
+            'docs.github.com': 'docs',
             'www.githubstatus.com': 'status',
             'skills.github.com': 'skills',
-            'education.github.com': 'education'
+            'education.github.com': 'education',
+            'www.github.careers': 'github',
+            'us.githubstatus.com': 'status',
+            'jp.githubstatus.com': 'status',
+            'eu.githubstatus.com': 'status',
+            'au.githubstatus.com': 'status',
         },
         DESC_SELECTORS: { // 简介元素的CSS选择器
             repository: [
@@ -774,6 +802,16 @@
         const pickSelectors = key => [...(conf[key]['*'] || []), ...(conf[key][pageType] || [])];
 
         const regexpRules = [ // 合并公共和页面特定的正则规则
+            // Fork: docs 自带简中机翻术语不统一，先在文档页统一为内地译法
+            ...(pageType === 'docs' ? [
+                [/存储库/g, '仓库'],
+                [/复刻/g, '派生'],
+                [/叉子/g, '派生'],
+                [/分叉/g, '派生'],
+                [/单击/g, '点击'],
+                [/您/g, '你'],
+                [/自述文件/g, 'README'],
+            ] : []),
             ...(pageDict.regexp || []),
             ...(dict.public.regexp || []),
             // Fork: 上游定义了 time-regexp 却从未接入主流程，导致相对时间与日期不翻译。
@@ -803,11 +841,26 @@
             [/^You own (.+) and are not a member of any organizations$/, '你拥有 $1，且不属于任何组织'],
             [/^Watch: Participating in (.+)\. (\d+) users are watching this repository\. Click to change subscription settings\.$/, '关注：正在参与 $1。有 $2 位用户关注了此仓库。点击可更改订阅设置。'],
             [/^404 “This is not the web page you are looking for”$/, '404“这里没有你要找的网页”'],
-            [/^GitHub Actions$/, 'GitHub 操作'],
+            [/^GitHub Actions$/, 'GitHub Actions'],
             [/^Search (.+) for$/, '在 $1 中搜索'],
             [/^Search Owner (.+) for$/, '在所有者 $1 中搜索'],
             [/^(\d+) items$/, '$1 项'],
-            [/^items$/, '项']
+            [/^items$/, '项'],
+            // Fork: 全站清查补充的通用句型（文档步骤、分页、计数、帮助中心）
+            [/^Go to tab (\d+)$/, '转到标签页 $1'],
+            [/^Step (\d+):?\s*(.*)$/, '第 $1 步：$2'],
+            [/^Part (\d+):\s*(.*)$/, '第 $1 部分：$2'],
+            [/^Page (\d+)(\.\.\.)?$/, '第 $1 页$2'],
+            [/^Showing ([\d,]+)-([\d,]+) of ([\d,]+)$/, '显示第 $1–$2 项，共 $3 项'],
+            [/^([\d,]+) forks$/, '$1 个派生'],
+            [/^([\d,]+) comments$/, '$1 条评论'],
+            [/^([\d,]+) stars$/, '$1 个星标'],
+            [/^(\d+,?\d*) Commits$/, '$1 次提交'],
+            [/^(\d+) checks passed$/, '$1 项检查通过'],
+            [/^(\d+) participants$/, '$1 位参与者'],
+            [/^(\d+) Articles$/, '$1 篇文章'],
+            [/^Expand file up from line (\d+)$/, '从第 $1 行向上展开文件'],
+            [/^Lines changed: ([\d,]+) additions? & ([\d,]+) deletions?$/, '改动行数：新增 $1 行，删除 $2 行']
         ];
         return {
             currentPageType: pageType, // 当前页面类型
@@ -822,7 +875,18 @@
             // 与 regexpRules 一一对应的「匹配时必然出现的字面量」，用于跳过不可能命中的规则
             regexpPrefilters: regexpRules.map(([pattern]) => getRequiredLiteral(pattern)),
             ignoreMutationSelectors: pickSelectors('ignoreMutationSelectorPage').join(', '), // 忽略的突变选择器
-            ignoreSelectors: pickSelectors('ignoreSelectorPage').join(', '), // 忽略的选择器
+            // Fork: 用户要求新闻类（github.blog）标题与正文保持原文不翻译。
+            // 博客文章标题、摘要、正文属于内容而非界面文案，按 hostname 追加忽略选择器。
+            ignoreSelectors: [
+                pickSelectors('ignoreSelectorPage').join(', '),
+                ...(location.hostname === 'github.blog' ? [
+                    'article',                        // 文章卡片与文章正文容器
+                    'main h1[class*="post"], main h1[class*="article"], article h1', // 新闻标题
+                    'a[class*="post-card__link"]',    // 首页文章卡片标题
+                    '[class*="post-card"] p[class*="color-fg-muted"]', // 文章卡片摘要，不再误伤 Cookie 声明
+                    '[class*="post-content"]',        // 文章正文
+                ] : []),
+            ].filter(Boolean).join(', '), // 忽略的选择器
             characterData: (conf.characterDataPage || []).includes(pageType), // 是否监视文本节点变化
             transSelectors: [ // 翻译选择器规则
                 ...(dict.public.selector || []),
@@ -965,7 +1029,7 @@
         }
 
         // 验证页面类型是否有效
-        if (pageType === false || !I18N[CONFIG.LANG]?.[pageType]) {
+        if (pageType === false || (pageType !== 'docs' && !I18N[CONFIG.LANG]?.[pageType])) {
             const reason = pageType === false
                 ? '路径未匹配任何页面规则'
                 : `词库中缺少 "${pageType}" 的翻译`;
@@ -1226,10 +1290,43 @@
      * @param {Node} node - 文本节点
      */
     function handleTextNode(node) {
-        if (node.length > 500) return; // 跳过长文本节点
         // 文本域的子文本是它的默认值（用户内容），翻了就破坏编辑器内容（#727）
         if (node.parentElement?.tagName === 'TEXTAREA') return;
+        // Fork: 不能按 500 字符划门槛。GitHub 的 Cookie 声明整段只有 469 字符，
+        // 旧逻辑会整段查词库失败后直接漏掉。只要一段里有多个句子就先拆句翻译，
+        // 命中后返回；短句仍走原路径，避免无意义地重复查词库。
+        const raw = node.nodeValue || '';
+        if (node.length > 60 && /[.!?。！？]\s+/.test(raw)) {
+            if (transLongTextNode(node)) return;
+        }
         transElementAttrs(node, 'data'); // 翻译文本内容
+    }
+
+    /**
+     * 翻译超长文本节点：按句末标点切分成短句，逐句查词库后拼回。
+     * 只处理被确认是界面文案的容器（cookie 横幅、文档正文、状态页说明）；
+     * 代码、pre、textarea 等由 ignoreSelectors / handleTextNode 前置检查排除。
+     * @param {Text} node
+     */
+    function transLongTextNode(node) {
+        const raw = node.nodeValue;
+        if (!raw || !/[A-Za-z]{2}/.test(raw)) return false;
+        // 先按整段查词库：词库里的隐私声明/政策正文是按整段落存的句子级长 key，
+        // 整段命中率最高，且能一次替换整段，避免切句后碎片对不上词条。
+        const whole = transText(raw);
+        if (whole) { node.nodeValue = whole; return true; }
+        // 整段未命中再按句末标点切分逐句翻译，覆盖词库按短句存的场景。
+        const parts = raw.split(/((?<=[.!?。！？])\s+)/);
+        if (parts.length < 2) return false;
+        let changed = false;
+        const rebuilt = parts.map(part => {
+            if (!/[A-Za-z]{2}/.test(part)) return part; // 纯分隔符/中文原样
+            const t = transText(part);
+            if (t) { changed = true; return t; }
+            return part;
+        });
+        if (changed) { node.nodeValue = rebuilt.join(''); return true; }
+        return false;
     }
 
     /**
@@ -1366,22 +1463,28 @@
      * @param {Element} element - 时间元素
      */
     function transTimeElement(element) {
-        // 获取时间文本
-        const text = element.textContent;
-        if (!text) return;
-        // Fork: 上游只移除 "on" 介词，从未用 time-regexp 翻译时间内容，
-        // 导致 relative-time 的 shadow DOM（"2 weeks ago"）一直是英文。
-        // 这里用接入好的 regexpRules（含 time-regexp）逐条翻译文本。
-        let result = text.replace(/\bon\s+/gi, (match, offset) => offset === 0 ? " " : "");
-        if (State.pageConfig) {
-            const rules = State.pageConfig.regexpRules || [];
-            for (const [pattern, replacement] of rules) {
-                const next = result.replace(pattern, replacement);
-                if (next !== result) result = next;
+        // Fork: relative-time 的 shadow DOM 内含 svg 图标 + 文本节点，
+        // 直接整体覆盖 element.textContent 会破坏结构且被 React 重新渲染覆盖。
+        // 改为遍历每个文本节点逐个翻译，保留 DOM 结构。
+        if (!element) return;
+        const applyRules = (text) => {
+            let result = text.replace(/\bon\s+/gi, (match, offset) => offset === 0 ? " " : "");
+            if (State.pageConfig) {
+                const rules = State.pageConfig.regexpRules || [];
+                for (const [pattern, replacement] of rules) {
+                    const next = result.replace(pattern, replacement);
+                    if (next !== result) result = next;
+                }
             }
-        }
-        if (result !== text) {
-            element.textContent = result; // 应用翻译
+            return result;
+        };
+        const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+        let node;
+        while ((node = walker.nextNode())) {
+            const text = node.nodeValue;
+            if (!text || !/[A-Za-z]{3}/.test(text)) continue;
+            const result = applyRules(text);
+            if (result !== text) node.nodeValue = result;
         }
     }
 
@@ -1448,7 +1551,7 @@
     function transText(text) {
         // 跳过不需要翻译的文本：不含英文字母和 , . 的文本一律不查词库
         //（空文本、纯数字、纯中文都落在这里；有英文的文本才可能命中词条或正则）
-        if (!/[a-zA-Z,.]/.test(text)) {
+        if (!/[a-zA-Z,.]/.test(text) && State.pageConfig?.currentPageType !== 'docs') {
             return false;
         }
 

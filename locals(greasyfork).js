@@ -1876,7 +1876,7 @@ I18N["zh-CN"]["public"] = { // 公共区域翻译
 
         // React 版全局导航（原 reactGlobalNavLabels 并入公共词库，随普通文本节点翻译）
             "Repository navigation": "仓库导航",
-            "Wiki": "Wiki",
+            "Wiki": "维基百科",
             "Security and quality": "安全和质量",
             "Releases": "发行版",
             "Models": "模型",
@@ -2131,6 +2131,7 @@ I18N["zh-CN"]["public"] = { // 公共区域翻译
          * 正则中的 ?? 前面的字符 重复0次或1次
          * 正则中的 ?: 非捕获符号(即关闭圆括号的捕获能力) 使用方法 (?: 匹配规则) -->该匹配不会被捕获 为 $数字
          */
+        [/^(Today|Yesterday) at (\d{1,2}:\d{2})\s*(AM|PM)?$/, (all, day, hm, ap) => (day === 'Today' ? '今天 ' : '昨天 ') + hm + (ap ? ' ' + ap : '')],
         [/(?:on |)(?:(\d{1,2}) |)(?:(Sun(?:day)?|Mon(?:day)?|Tue(?:sday)?|Wed(?:nesday)?|Thu(?:rsday)?|Fri(?:day)?|Sat(?:urday)?), |)(?:(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May(?:)??|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)(?:,? |$))(\d{4}|)(\d{1,2}|)(?:,? (\d{4})|)/g, function (all, date1, week, month, year1, date2, year2) {
             var weekKey = {
                 "Sun"  : "周日",
@@ -5167,8 +5168,8 @@ I18N["zh-CN"]["settings/billing"] = { // 设置 - 账单和计划
                         "Discuss any topic, unattached to a specific project or issue. Control who has access, notify discussion participants with updates, and link from anywhere.": "讨论任何主题，不与特定项目或议题相关。控制访问权限，通知讨论参与者最新情况，并从任何地方进行链接。",
                     "Organization and team management": "组织和团队管理",
                         "Manage access to projects on a team-by-team, or individual user, basis.": "以团队或个人用户为基础管理对项目的访问。",
-                    "Pages and wikis": "GitHub Pages 和 Wiki",
-                        "Host documentation and simple websites for your project in a wiki format that contributors can easily edit either on the web or command line.": "以 Wiki 格式为您的项目托管文档和简单网站，贡献者可以轻松在网络或命令行上进行编辑。",
+                    "Pages and wikis": "GitHub Pages 和维基百科",
+                        "Host documentation and simple websites for your project in a wiki format that contributors can easily edit either on the web or command line.": "以维基百科格式为您的项目托管文档和简单网站，贡献者可以轻松在网络或命令行上进行编辑。",
                     "Multiple issue assignees": "多个议题受理人",
                         "Assign more than one person to an issue.": "为议题指派多人受理",
                     "GitHub organizations give you team-based access control and discussions.": "GitHub 组织为您提供基于团队的访问控制和讨论。",
@@ -6157,7 +6158,7 @@ I18N["zh-CN"]["settings/blocked_users"] = { // 设置 - 黑名单
             "Blocking a user prevents the following on all your repositories:": "拉黑用户可以防止所有仓库中的以下操作：",
             "opening or commenting on issues or pull requests": "打开或评论议题或拉取请求",
             "starring, forking, or watching": "标星、复刻、关注",
-            "adding or editing wiki pages": "添加或编辑 Wiki 页面",
+            "adding or editing wiki pages": "添加或编辑维基百科页面",
             "Additionally, blocked users are not able to:": "此外，被拉黑用户无法：",
             "invite you as a collaborator to their repositories": "邀请您作为其仓库的协作者",
             "follow your account’s public activity": "关注您的账户的公共活动",
@@ -7796,7 +7797,7 @@ I18N["zh-CN"]["settings/apps"] = { // 设置 - 开发者设置/GitHub 应用
                 //"复刻": "",
                     "Repository forked.": "仓库复刻。",
                 "Gollum": "咕噜",
-                    "Wiki page updated.": "Wiki 页面的更新。",
+                    "Wiki page updated.": "维基百科页面已更新。",
                 "Issue comment": "议题评论",
                     "Issue comment created, edited, or deleted.": "议题评论的创建、编辑或删除。",
                 //"议题": "",
@@ -8844,7 +8845,7 @@ I18N["zh-CN"]["repository-public"] = { // 仓库 - 公共部分
                 "Go to Pull Requests"        : "跳转到拉取请求",
                 "Go to Actions"              : "跳转到 Actions",
                 "Go to Projects"             : "跳转到项目",
-                "Go to Wiki"                 : "跳转到 Wiki",
+                "Go to Wiki"                 : "跳转到维基百科",
                 "Go to Discussions"          : "跳转到讨论",
 
                 "Copilot chat": "Copilot 聊天",
@@ -12539,7 +12540,7 @@ I18N["zh-CN"]["repository/pull"] = { // 仓库 - 某个拉取请求页面
         [/(\d+) skipped, (\d+) successful, and (\d+) expected checks?/, "$1 个跳过, $2 个成功, $3 个预先检查"],
         [/(\d+) skipped, (\d+) successful, (\d+) queue, and (\d+) expected checks?/, "$1 个跳过, $2 个成功, $3 个排队, $4 个预先检查"],
         [/(\d+) skipped, (\d+) successful, (\d+) in progress, and (\d+) expected checks?/, "$1 个跳过, $2 个成功, $3 个正在进行, $4 个预先检查"],
-        [/(\d+) neutral checks?/, "$1 次中立检查"],
+        [/(\d+) neutral checks?/, "$1 次中性检查"],
         [/(\d+) successful checks?/, "$1 次成功检查"],
         [/^([\d,]+) notices?$/, "$1 条提示"],
         [/(\d+) of (\d+) checks? passed/, "$1/$2 次检查通过"],
@@ -14272,13 +14273,13 @@ I18N["zh-CN"]["repository/actions"] = { // 仓库 - 操作页面
                 "Completed": "已完成",
                 "Stale": "已过期",
                 "Timed out": "已超时",
-                "Neutral": "中立",
+                "Neutral": "中性",
                 "Find a status": "查找状态",
                     "queued": "排队",
                     "in progress": "正在进行中",
                     "waiting": "等待中",
                     "completed": "已完成",
-                    "neutral": "中立",
+                    "neutral": "中性",
                     "success": "成功",
                     "failure": "失败",
                     "failed": "失败",
@@ -14286,7 +14287,7 @@ I18N["zh-CN"]["repository/actions"] = { // 仓库 - 操作页面
                     "action required": "需要采取行动",
                     "timed out": "已超时",
                     "skipped": "跳过",
-                    "stale": "陈旧",
+                    "stale": "已过期",
                     "required action": "需要操作",
             "Branch": "分支",
                 "Filter by Branch": "按分支筛选",
@@ -15236,8 +15237,8 @@ I18N["zh-CN"]["repository/wiki"] = { // 仓库 - wiki 页面
 
         // wiki 页面  /<user-name>/<repo-name>/wiki
             // [/Welcome to the ([^ ]+) wiki!/, "欢迎访问 $1 的 Wiki"], // wiki页面
-            "You do not have permission to update this wiki.": "您无权更新此 wiki。",
-            "Wikis provide a place in your repository to lay out the roadmap of your project, show the current status, and document software better, together.": "Wiki 为您的仓库提供了一个更好的文档资料。",
+            "You do not have permission to update this wiki.": "您无权更新此维基百科。",
+            "Wikis provide a place in your repository to lay out the roadmap of your project, show the current status, and document software better, together.": "维基百科为您的仓库提供了一个更好的文档资料。",
             "Create the first page": "创建第一个页面",
 
             // [/edited this page/, "编辑此页"], // wiki
@@ -15253,7 +15254,7 @@ I18N["zh-CN"]["repository/wiki"] = { // 仓库 - wiki 页面
                 "Find a page or section...": "查找页面或章节...",
                 "Find a page or section…": "查找页面或章节…",
             "Add a custom sidebar": "添加自定义侧边栏",
-            "Clone this wiki locally": "在本地克隆这个 Wiki",
+            "Clone this wiki locally": "在本地克隆此维基百科",
 
             "Last updated": "最后更新",
 
@@ -15268,7 +15269,7 @@ I18N["zh-CN"]["repository/wiki"] = { // 仓库 - wiki 页面
             "Write a small message here explaining this change. (Optional)": "请简要描述所作修改(可选)",
             "Save page": "保存页面",
             // 顶部提醒
-                "Your Wiki was created.": "您的 Wiki 已创建。",
+                "Your Wiki was created.": "您的维基百科已创建。",
 
         // 编辑 wiki 页面 /<user-name>/<repo-name>/wiki/<page name>/_edit
             // [/Editing/, "编辑"], //编辑 wiki
@@ -15279,7 +15280,7 @@ I18N["zh-CN"]["repository/wiki"] = { // 仓库 - wiki 页面
             "Someone has edited the wiki since you started. Please reload this page and re-apply your changes.": "此页面已被其他用户修改。请重新加载此页面并重新应用您的更改。",
 
             // 顶部提醒
-                "The wiki page was successfully deleted.": "Wiki 页面已成功删除。",
+                "The wiki page was successfully deleted.": "维基百科页面已成功删除。",
 
         // wiki页面历史 /<user-name>/<repo-name>/wiki/<page name>/_history
             "History": "历史",
@@ -15327,8 +15328,8 @@ I18N["zh-CN"]["repository/wiki"] = { // 仓库 - wiki 页面
                             "To create a paragraph, simply create a block of text that is not separated by one or more blank lines. Blocks of text separated by one or more blank lines will be parsed as paragraphs.": "要创建一个段落，只需创建一个没有一个或多个空行分隔的文本块即可。被一个或多个空行分隔的文本块将被解析为段落。",
                             "If you want to create a line break, end a line with two or more spaces, then hit Return/Enter.": "如果要创建换行符，请在行尾空两格或更多格，然后按 Return/Enter 键。",
                         "Headers": "标题",
-                            // Markdown 支持两种标题格式。维基编辑器使用“atx”样式的标题。只需在标题文本前加上 # 字符数即可指定标题深度。例如：# 1 级标题，## 2 级标题 和 ### 3 级标题 的标题将逐渐变小。您可以用任意数量的#号结束标题。
-                            "Markdown supports two header formats. The wiki editor uses the “atx”-style headers. Simply prefix your header text with the number of": "Markdown 支持两种标题格式。维基编辑器使用“atx”样式的标题。只需在标题文本前加上",
+                            // Markdown 支持两种标题格式。维基百科编辑器使用“atx”样式的标题。只需在标题文本前加上 # 字符数即可指定标题深度。例如：# 1 级标题，## 2 级标题 和 ### 3 级标题 的标题将逐渐变小。您可以用任意数量的#号结束标题。
+                            "Markdown supports two header formats. The wiki editor uses the “atx”-style headers. Simply prefix your header text with the number of": "Markdown 支持两种标题格式。维基百科编辑器使用“atx”样式的标题。只需在标题文本前加上",
                             "characters to specify heading depth. For example:": "字符数即可指定标题深度。例如：",
                             "will be progressively smaller headers. You may end your headers with any number of hashes.": "的标题将逐渐变小。您可以用任意数量的#号结束标题。",
                         "Blockquotes": "整段引用",
@@ -18065,10 +18066,10 @@ I18N["zh-CN"]["repository/settings"] = { // 仓库设置 - 通常 /<user-name>/<
                     "Public wikis will still be readable by everyone.": "公共 Wikis 仍然可供所有人阅读。",
 
             // 私人库 启用 Wiki 提醒
-                "Upgrade or make this repository public to enable Wikis": "升级或公开此仓库，以启用 Wiki",
+                "Upgrade or make this repository public to enable Wikis": "升级或公开此仓库，以启用维基百科",
                 "GitHub Wikis is a simple way to let others contribute content. Any GitHub user can create and edit pages to use for documentation, examples, support, or anything you wish.": "GitHub Wikis 是一种让他人贡献内容的简单方法。任何 GitHub 用户都可以创建和编辑页面，用于文档、示例、支持或任何您想要的东西。",
                 // "Upgrade": "升级",
-                    "Learn more about wikis": "了解更多关于 Wiki 的信息",
+                    "Learn more about wikis": "了解更多关于维基百科的信息",
 
             // 议题
             "Issues integrate lightweight task tracking into your repository. Keep projects on track with issue labels and milestones, and reference them in commit messages.": "议题将轻量级任务跟踪集成到您的仓库中。使用议题标签和里程碑保持项目正常运行，并在提交消息中引用它们。",
@@ -18315,9 +18316,9 @@ I18N["zh-CN"]["repository/settings"] = { // 仓库设置 - 通常 /<user-name>/<
                 "I want to delete this repository": "我想删除这个仓库",
 
                 "This will permanently delete the": "这将永久删除",
-                "repository, wiki, issues, comments, packages, secrets, workflow runs, and remove all collaborator associations will be permanently deleted.": "仓库、Wiki、议题、评论、软件包、机密、工作流，并删除所有协作者关联。",
-                "repository, wiki, issues, comments, packages, secrets, workflow runs, and remove all collaborator associations.": "仓库、Wiki、议题、评论、软件包、机密、工作流，并删除所有协作者关联。",
-                "repository, wiki, issues, comments, packages, secrets, workflow runs, and remove all team associations.": "仓库、Wiki、议题、评论、软件包、机密、工作流，并删除所有团队关联。", // 组织仓库
+                "repository, wiki, issues, comments, packages, secrets, workflow runs, and remove all collaborator associations will be permanently deleted.": "仓库、维基百科、议题、评论、软件包、机密、工作流，并删除所有协作者关联。",
+                "repository, wiki, issues, comments, packages, secrets, workflow runs, and remove all collaborator associations.": "仓库、维基百科、议题、评论、软件包、机密、工作流，并删除所有协作者关联。",
+                "repository, wiki, issues, comments, packages, secrets, workflow runs, and remove all team associations.": "仓库、维基百科、议题、评论、软件包、机密、工作流，并删除所有团队关联。", // 组织仓库
                 "This will not change your billing plan. If you want to downgrade, you can do so in your Billing Settings.": "这并不会更改您的结算方案。 如果您想降级，可以在结算设置中进行降级。",
 
     },
@@ -19716,8 +19717,8 @@ I18N["zh-CN"]["repository/settings/hooks"] = { // 仓库设置 - Web 钩子 /<us
                         "Repository changes from private to public.": "仓库从私有更改为公共。",
                     "Watches": "关注",
                         "User stars a repository.": "用户标星仓库。",
-                    "Wiki": "",
-                        "Wiki page updated.": "Wiki 页面的更新。",
+                    "Wiki": "维基百科",
+                        "Wiki page updated.": "维基百科页面已更新。",
                     "Workflow jobs": "工作流作业",
                         "Workflow job queued, waiting, in progress, or completed on a repository.": "仓库中工作流作业的队列、等待、正在进行或完成。",
                     "Workflow runs": "工作流运行",
@@ -21035,7 +21036,7 @@ I18N["zh-CN"]["repository/transfer"] = { // 转让仓库
                 "and accepts the transfer, they will lose access to private repository features:": "并接受转移，他们将失去对私有仓库功能的访问：",
                 "Code owners": "代码所有者",
                 "Any existing": "任何已存在的",
-                "wikis": "WiKi",
+                "wikis": "维基百科",
                 "Pulse, Contributors, Community, Traffic, Commits, Code Frequency, Network,": "统计，贡献者，社区，流量，提交，代码频率，网络，",
                 "Forks": "复刻",
                 "on the": "在",
@@ -21230,7 +21231,7 @@ I18N["zh-CN"]["homepage"] = { // 未登录的首页
             "Duolingo boosts developer speed by 25% with GitHub Copilot": "多邻国利用 GitHub Copilot 将开发速度提高了 25%",
                 "Read customer story": "阅读客户故事",
 
-            "2025 Gartner® Magic Quadrant™ for AI Code Assistants": "2025 Gartner® AI 代码助手魔力象限™",
+            "2025 Gartner® Magic Quadrant™ for AI Code Assistants": "2025 高德纳® AI 代码助手魔力象限™",
                 "Read industry report": "阅读行业报告",
 
         "Automate your path to production": "自动化通往生产的路径",
@@ -21284,7 +21285,7 @@ I18N["zh-CN"]["homepage"] = { // 未登录的首页
                 "Explore GitHub Projects": "探索 GitHub 项目",
 
             "It helps us onboard new software engineers and get them productive right away. We have all our source code, issues, and pull requests in one place... GitHub is a complete platform that frees us from menial tasks and enables us to do our best work.": "它可以帮助我们吸收新的软件工程师，让他们立即投入工作。我们的所有源代码、问题和拉取请求都在一个地方... GitHub 是一个完整的平台，它将我们从琐碎的工作中解脱出来，让我们能够全力以赴。",
-                "Application manager at Mercedes-Benz": "Mercedes-Benz 应用管理员",
+                "Application manager at Mercedes-Benz": "梅赛德斯-奔驰 应用管理员",
 
             "Keep track of your tasks": "跟踪任务",
                 "Create issues and manage projects with tools that adapt to your code.": "创建议题和管理项目的工具能适应您的代码。",
@@ -23195,7 +23196,7 @@ I18N["zh-CN"]["search"] = { // 搜索页面
             "commits": "提交",
             "package": "软件包",
             "packages": "软件包",
-            "wikis": "Wiki",
+            "wikis": "维基百科",
             "Try one of the tips below to find more code": "请尝试使用以下提示查找更多代码",
             "Try one of the tips below to find more repositories": "请尝试使用以下提示查找更多仓库",
             "You could try one of the tips below.": "请尝试使用以下提示",
@@ -23309,7 +23310,7 @@ I18N["zh-CN"]["search"] = { // 搜索页面
             "With this many followers": "有多少关注者",
             "With this many public repositories": "有多少公共仓库",
             "Working in this language": "擅长什么语言",
-            "Wiki options": "Wiki 选项",
+            "Wiki options": "维基百科选项",
 
     },
     "regexp": [ // 正则翻译
@@ -23336,7 +23337,7 @@ I18N["zh-CN"]["search"] = { // 搜索页面
             "User search results": "用户搜索结果",
             "Commit search results": "提交搜索结果",
             "Package search results": "软件包搜索结果",
-            "Wiki search results": "Wiki 搜索结果",
+            "Wiki search results": "维基百科搜索结果",
             "Topic search results": "主题搜索结果",
             "Marketplace search results": "市场搜索结果",
         },
@@ -23682,7 +23683,7 @@ I18N["zh-CN"]["login/oauth"] = { // 应用授权
             "This application will be able to": "该应用将能够",
             "read and write all public and private repository data": "读写所有公共和私有仓库数据",
             ". This includes the following:": "。这包括以下内容：",
-            "Wikis": "Wiki",
+            "Wikis": "维基百科",
             "Webhooks and services": "Web 钩子和服务",
             "Deploy keys": "部署密钥",
             "Collaboration invites": "合作的邀请",
@@ -24591,7 +24592,7 @@ I18N["zh-CN"]["account/upgrade"] = { // 账户
                 "Required reviewers in private repos": "私有仓库的必需审查者",
                 "Protected branches in private repos": "私有仓库的受保护分支",
                 "Repository insights in private repos": "私有仓库的仓库洞察",
-                "Wikis in private repos": "私有仓库的 Wiki",
+                "Wikis in private repos": "私有仓库的维基百科",
                 "Pages in private repos": "私有仓库的 GitHub Pages",
                 "Code owners in private repos": "私有仓库的代码所有者",
                 "3,000 minutes for GitHub Actions": "3,000 分钟的 GitHub Actions 使用时长",
@@ -26494,7 +26495,7 @@ I18N["zh-CN"]["orgs/settings/blocked_users"] = { // 组织设置 - 黑名单
             "Blocking a user prevents the following on all your repositories:": "拉黑用户可以防止所有仓库中的以下操作：",
             "opening or commenting on issues or pull requests": "打开或评论议题或拉取请求",
             "starring, forking, or watching": "标星、复刻、关注",
-            "adding or editing wiki pages": "添加或编辑 Wiki 页面",
+            "adding or editing wiki pages": "添加或编辑维基百科页面",
 
             "Search by username, full name or email address": "搜索用户名、全名或邮箱地址",
                 "Learn more about blocking a user": "了解更多关于拉黑用户的信息",
@@ -28248,7 +28249,7 @@ I18N["zh-CN"]["projects"] = { // 项目页面(含仓库项目)
                 "Go to Pull Requests"        : "跳转到拉取请求",
                 "Go to Actions"              : "跳转到 Actions",
                 "Go to Projects"             : "跳转到项目",
-                "Go to Wiki"                 : "跳转到 Wiki",
+                "Go to Wiki"                 : "跳转到维基百科",
                 "Go to Discussions"          : "跳转到讨论",
 
         // https://github.com/projects

@@ -15,6 +15,7 @@
 | 域名 | 为什么需要 |
 | --- | --- |
 | `https://github.com/*` | 主站注入翻译脚本，覆盖仓库、议题、拉取请求、Actions、设置、登录与错误页。 |
+| `https://docs.github.com/*` | GitHub 官方文档同样是产品界面的一部分，用于补齐中文文档页残留的英文提示与步骤文案。 |
 | `https://gist.github.com/*` | Gist 页面的界面翻译。 |
 | `https://skills.github.com/*` | GitHub Skills 页面属于同一产品体系，界面文案同样需要翻译。 |
 | `https://education.github.com/*` | GitHub Education 页面属于同一产品体系。 |
@@ -29,3 +30,4 @@
 - 不包含分析、广告、遥测或远程脚本加载。
 
 隐私政策：https://yushichadao.github.io/github-chinese/privacy-policy.html
+| `https://github.blog/*`, `https://cli.github.com/*`, `https://learn.github.com/*`, `https://help.github.com/*`, `https://support.github.com/*`, `https://codeql.github.com/*`, `https://resources.github.com/*`, `https://githubuniverse.com/*`, `https://github.careers/*`, `https://shop.github.com/*` 等 GitHub 官方站点 | 用于补齐这些站点上残留的英文界面文案。 |

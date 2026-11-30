@@ -1,0 +1,15 @@
+This extension translates GitHub-family web interfaces into Simplified Chinese using a bundled local dictionary. A content script applies the translations on-page; there is no remote code and no network traffic by default.
+
+Permissions:
+- storage: saves the popup's on/off toggle and a local list of untranslated terms. No personal data is stored.
+- activeTab: lets the popup message the current GitHub tab when the user clicks the toolbar icon.
+- notifications: shows a brief confirmation after menu actions (export untranslated terms, clear records, toggle).
+
+Host permissions:
+- github.com and its official sites (docs, gist, learn, skills, education, blog, CLI, help, support, status and careers) are the pages where the content script injects and translates interface text. Author-generated content (README bodies, code, commit messages, usernames and repository names) is deliberately left untouched.
+- fanyi.iflyrec.com is used only by the optional "description translation" toggle. When enabled, and only when a repository's About description is not in the local dictionary, that single English description string is sent to iFlyrec's public translation endpoint. The feature is off by default, sends no account data, cookies or browsing history, and can be disabled at any time from the popup.
+
+How to verify: install the extension, open any GitHub repository, and confirm that navigation and UI labels appear in Simplified Chinese while repository names, usernames and commit messages remain in English. Open the popup to test the toggle and the clear-records action.
+
+Open source under GPL-3.0: https://github.com/yushichadao/github-chinese
+Privacy policy: https://yushichadao.github.io/github-chinese/privacy-policy.html

@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "site"
 STORE = ROOT / "browser-extension" / "store"
 
-VERSION = "1.9.4.6"
+VERSION = "1.9.4.7"
 DEPLOY_URL = "https://cub3d-editor.cn/github-chinese/"
 MENU_URL = "https://cub3d-editor.cn/menu/"
 

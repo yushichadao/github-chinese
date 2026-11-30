@@ -128,7 +128,7 @@
         } catch (e) { /* noop */ }
     };
 
-    window.GM_info = { script: { version: '1.9.4.6-zhcn-2-ext' } };
+    window.GM_info = { script: { version: '1.9.4.7-zhcn-2-ext' } };
 
     /* background 转发来的菜单点击 → 触发已注册的回调 */
     if (window.chrome && chrome.runtime && chrome.runtime.onMessage) {
