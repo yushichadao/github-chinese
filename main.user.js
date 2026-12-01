@@ -340,18 +340,55 @@
     }
 
     /* =========================== 初始化入口 =========================== */
-    function init() {
-        ensureChineseLocale(); // 尽早把非中文 Docs 页切到 /zh/，避免先渲染英文再跳
-        checkI18NLoaded();
+    /**
+     * GitHub Docs 是 Next.js + React 水合页面。任何在水合完成前发生的
+     * textContent / nodeValue / lang 写入都会被 React 视为服务端 HTML 与
+     * 客户端树不一致，触发 Minified React error #418，随后 React 重新渲染
+     * 会把我们的译文写回原文，表现为“Docs 页功能完全失效”。
+     * 所以 Docs 页必须先等 #__next 挂上 __reactContainer$ 且首个 h1/main
+     * 挂上 __reactFiber$，再启动任何 DOM 写入。
+     */
+    function isDocsHydrated() {
+        if (location.hostname !== 'docs.github.com') return true;
+        const root = document.getElementById('__next');
+        if (!root || !Object.keys(root).some(k => k.indexOf('__reactContainer$') === 0)) return false;
+        const probe = document.querySelector('h1') || document.querySelector('main');
+        return !!probe && Object.keys(probe).some(k => k.indexOf('__reactFiber$') === 0);
+    }
+
+    /** 等 Docs 水合完成；超时兜底，避免极端情况下永远不启动翻译。 */
+    function whenDocsReady(callback) {
+        if (isDocsHydrated()) { callback(); return; }
+        let attempts = 0;
+        const timer = setInterval(() => {
+            attempts += 1;
+            if (isDocsHydrated() || attempts >= 150) {
+                clearInterval(timer);
+                callback();
+            }
+        }, 100);
+    }
+
+    function startDomWork() {
         setupTextSanitizer(); // 独立兜底：React 重渲染后继续清星号/旧译法
         initLangEnv();
         injectStyles();
         setupMenuCommands();
-        setupPopupFeatureListener();
         watchReactCommits();
         setupInitTrans();
         setupUrlChangeListener();
         setupTurboEvents();
+    }
+
+    function init() {
+        ensureChineseLocale(); // 尽早把非中文 Docs 页切到 /zh/，避免先渲染英文再跳
+        checkI18NLoaded();
+        setupPopupFeatureListener(); // 纯消息监听，先挂上，popup 不会显示“正在加载”
+        if (location.hostname === 'docs.github.com') {
+            whenDocsReady(startDomWork);
+        } else {
+            startDomWork();
+        }
     }
 
     /**

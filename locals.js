@@ -2020,11 +2020,10 @@ defineI18nPage(I18N["zh-CN"], "public", () => ({ // 公共区域翻译
                 return all; // 保持原文，避免把持续时间误译成"N 天之前"
             }
         }],
-        [/(\d+)(y|h|d|w|m)/, function (all, count, suffix) {
-            var suffixKey = {y: '年', h: '小时', d: '天', w: '周', m: '个月'};
-
-            return count + ' ' + suffixKey[suffix] + '之前';
-        }],
+        // Fork: 已移除「数字+单位缩写（3d/2h/1w）→ N 天之前」的通用规则。
+        // 该规则词法上无法区分相对时间与仓库名/用户名（如 3d、3d-editor、v2h、5y3m），
+        // 会把标识符误译成「3 天之前」。真正的相对时间（"3 days ago"）仍由上一条
+        // 相对时间规则正常翻译，纯缩写 "3d" 宁可漏译也不误伤标识符。
     ],
     "title": {
         "static": {
