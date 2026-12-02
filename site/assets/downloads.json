@@ -5,16 +5,16 @@
       "title": "全合一油猴脚本",
       "category": "浏览器扩展 / 油猴脚本",
       "version": "1.9.5.1",
-      "size": 3415192,
-      "sha256": "998d10b8d684aedc0604310d491971cb1c6f6528fae61bc76ae44aaeaf2ff6d6",
+      "size": 3415627,
+      "sha256": "56db4fc3474062508e27e081fb10b4804b4fd3aeab6d98769147760e7990d339",
       "url": "downloads/github-chinese-bilingual.user.js"
     },
     "github-chinese-extension.zip": {
       "title": "Chrome / Edge 扩展包",
       "category": "浏览器扩展",
       "version": "1.9.5.1",
-      "size": 1016934,
-      "sha256": "94730273134f89f876e205ad28e77b39daae2bdb5283c567adeb67e9997d9de4",
+      "size": 1016956,
+      "sha256": "08dc6b71a6bce938ec24707311018b81011ed8c0c8a006926a830ede65ac0a17",
       "url": "downloads/github-chinese-extension.zip"
     },
     "main.user.js": {
