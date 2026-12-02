@@ -138,7 +138,7 @@
         } catch (e) { /* noop */ }
     };
 
-    window.GM_info = { script: { version: '1.9.5.0-zhcn-3-ext' } };
+    window.GM_info = { script: { version: '1.9.5.1-zhcn-3-ext' } };
 
     /* popup 直接向本页查询菜单：不依赖 background 按 tab 缓存，
      * 绕开 document_start 注册时 sender.tab 尚未就绪导致菜单丢失的问题。 */

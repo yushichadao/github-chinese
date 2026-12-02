@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "GitHub中文化增强版",
   "short_name": "GitHub中文化增强版",
-  "version": "1.9.5.0",
+  "version": "1.9.5.1",
   "description": "以英文为可信源，按内地译法增强 GitHub 全站与 Docs 的简体中文显示；保留品牌名、代码标识符与路径。支持悬停提示、徽章与 404 插图翻译，无需安装油猴。",
   "homepage_url": "https://github.com/yushichadao/github-chinese",
   "icons": {

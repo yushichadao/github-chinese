@@ -4,7 +4,7 @@
 // @description  以英文为可信源，按内地译法增强 GitHub 全站与 Docs 的简体中文显示；保留品牌名、代码标识符与路径。基于开源成果深度改造。
 // @copyright    2021, 沙漠之子 (https://maboloshi.github.io/Blog)；改造与新增部分 Copyright (c) 2026 yushichadao
 // @icon         https://github.githubassets.com/pinned-octocat.svg
-// @version      1.9.5.0-zhcn-3
+// @version      1.9.5.1-zhcn-3
 // @author       yushichadao（基于沙漠之子 / 楼教主的开源成果深度改造）
 // @license      GPL-3.0
 // @match        https://github.com/*
@@ -34,7 +34,7 @@
 // @match        https://gist.github.com/*
 // @match        https://education.github.com/*
 // @match        https://www.githubstatus.com/*
-// @require      https://raw.githubusercontent.com/yushichadao/github-chinese/gh-pages/locals.js?v1.9.5.0
+// @require      https://raw.githubusercontent.com/yushichadao/github-chinese/gh-pages/locals.js?v1.9.5.1
 // @run-at       document-start
 // @grant        GM_addStyle
 // @grant        GM_xmlhttpRequest
@@ -264,6 +264,25 @@
     function isCodeLikeNode(node) {
         const el = node && (node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement);
         return !!el && !!el.closest?.('pre, code, kbd, samp, textarea, [class*="code-block"], [data-testid="code-view"]');
+    }
+
+    /**
+     * 判断一段文本是否像路径、文件名、仓库名、作者名或其他标识符。
+     * 这类文本属于“名字”而不是界面文案，不能进入词库/正则翻译，
+     * 否则 3d-editor、2y、v2h、abc3d 会被时间规则误译成“3 天之前”。
+     */
+    function looksLikeIdentifierText(text) {
+        if (typeof text !== 'string') return false;
+        const s = text.trim();
+        if (!s || /\s/.test(s)) return false; // 有空格的按界面文案处理
+        if (/^https?:\/\//i.test(s) || s.startsWith('/') || s.startsWith('@')) return true;
+        if (/^[0-9a-f]{7,40}$/i.test(s)) return true; // 提交 SHA
+        if (/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.*-]+(?:\/[A-Za-z0-9_.*-]+)*$/.test(s)) return true; // owner/repo/path
+        if (/^[A-Za-z0-9_.-]+\.(?:js|jsx|mjs|cjs|ts|tsx|json|md|markdown|yml|yaml|html?|css|scss|less|txt|csv|xml|toml|ini|lock|png|jpe?g|gif|svg|webp|ico|pdf|zip|gz|tar|sh|bash|ps1|bat|cmd|go|rs|java|kt|rb|php|c|cc|cpp|h|hpp|cs|swift|sql|vue|svelte|py|ipynb|log|env|gitignore|dockerfile)$/i.test(s)) return true; // 文件名
+        // 数字紧挨 y/h/d/w/m 的短标识：3d、2y、v2h、5y3m、3d-editor
+        if (/^\d+[yhdwm](?:[._-][A-Za-z0-9]+)*$/i.test(s)) return true;
+        if (/^[A-Za-z][A-Za-z0-9]*\d+[yhdwm](?:[._-][A-Za-z0-9]+)*$/i.test(s)) return true;
+        return false;
     }
 
     /**
@@ -1496,6 +1515,42 @@
     }
 
     /**
+     * 名称类文本不参与翻译：路径、文件/文件夹名、仓库名、作者名、分支名等。
+     * 返回 true 时既跳过文本节点本身，也跳过其属性文案。
+     */
+    function isIdentifierNode(node) {
+        const text = node && node.nodeValue;
+        if (looksLikeIdentifierText(text)) return true;
+        const el = node && node.parentElement;
+        if (!el) return false;
+        if (isCodeLikeNode(node)) return true;
+        if (isBreadcrumbIdentifierLink(el)) return true;
+
+        const link = el.closest?.('a[href]');
+        if (link) {
+            const hoverType = (link.getAttribute('data-hovercard-type') || '').toLowerCase();
+            if (/user|org|repo/.test(hoverType)) return true;
+
+            const href = link.getAttribute('href') || '';
+            const path = href.replace(/^https?:\/\/github\.com/i, '').split(/[?#]/)[0];
+            if (/^\/(?:[^\/?#]+\/)/.test(path)) {
+                const segments = path.split('/').filter(Boolean);
+                if (segments.includes(text.trim())) return true;
+                if (/\/(?:blob|tree|commits?|commit|releases?|tags?)\//.test(path) &&
+                    looksLikeIdentifierText(text)) return true;
+            }
+        }
+
+        const hints = [el.className, link?.className,
+            el.getAttribute('data-testid'), link?.getAttribute('data-testid')]
+            .filter(value => typeof value === 'string').join(' ');
+        if (/(repo|repository|author|owner|branch|filename|file[-_ ]?name|path|commit|treeitem)/i.test(hints) &&
+            looksLikeIdentifierText(text)) return true;
+
+        return false;
+    }
+
+    /**
      * 遍历节点树并进行翻译
      * @param {Node} rootNode - 要遍历的根节点
      */
@@ -1523,6 +1578,8 @@
                     if (isBreadcrumbIdentifierLink(node)) {
                         return NodeFilter.FILTER_REJECT; // 跳过账号名 / 仓库名
                     }
+                } else if (node.nodeType === Node.TEXT_NODE && isIdentifierNode(node)) {
+                    return NodeFilter.FILTER_REJECT; // 路径、文件名、作者名等标识符不翻
                 }
                 return NodeFilter.FILTER_ACCEPT; // 接受其他节点
             }
@@ -1553,6 +1610,7 @@
         // 文本域的子文本是它的默认值（用户内容），翻了就破坏编辑器内容（#727）
         if (node.parentElement?.tagName === 'TEXTAREA') return;
         if (isCodeLikeNode(node)) return; // 代码、路径、标识符不参与全量治理
+        if (isIdentifierNode(node)) return; // 路径、文件/文件夹名、仓库名、作者名等保持原文
         // Fork: 官方中文正文里存在 ** 渲染残留和港台旧译法，先全量清理再翻译。
         // 直接改 nodeValue 会让后续 transText 基于清理后的文本命中词条。
         const cleaned = sanitizePageText(node.nodeValue || '');
@@ -1776,6 +1834,7 @@
     function transElementAttr(target, attrName) {
         const text = target[attrName];
         if (!text) return;
+        if (looksLikeIdentifierText(text)) return; // URL、路径、文件名等属性值保持原文
 
         // Docs 官方机翻也会写进 title / placeholder / aria-label / alt。
         // 先做中文质量治理，再查英文词库；治理本身命中时也要写回。

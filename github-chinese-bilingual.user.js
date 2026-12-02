@@ -4,7 +4,7 @@
 // @description  以英文为可信源，按内地译法增强 GitHub 全站与 Docs 的简体中文显示；保留品牌名、代码标识符与路径。基于开源成果深度改造。
 // @copyright    2021, 沙漠之子 (https://maboloshi.github.io/Blog)；改造与新增部分 Copyright (c) 2026 yushichadao
 // @icon         https://github.githubassets.com/pinned-octocat.svg
-// @version      1.9.5.0-zhcn-3
+// @version      1.9.5.1-zhcn-3
 // @author       yushichadao（基于沙漠之子 / 楼教主的开源成果深度改造）
 // @license      GPL-3.0
 // @match        https://github.com/*
@@ -12749,7 +12749,7 @@ var GH_BILINGUAL_TERMS = {
   "This selection is maintained for 180 days.": "此选择保留 180 天。",
   "Please review your selections regularly.": "请定期查看你的选择。",
 
-  /* GitHub中文化增强版：Docs 英文可信源译文（1.9.5.0）
+  /* GitHub中文化增强版：Docs 英文可信源译文（1.9.5.1）
    * 品牌名 Free / Pro / Team / GitHub / Copilot 保留；
    * 一词多义按语境处理：issue → 议题，review → 审查，assignee → 负责人。 */
   "Home": "主页",
@@ -14814,8 +14814,12 @@ defineI18nPage(I18N["zh-CN"], "public", () => ({ // 公共区域翻译
         }],
         // Fork: 已移除「数字+单位缩写（3d/2h/1w）→ N 天之前」的通用规则。
         // 该规则词法上无法区分相对时间与仓库名/用户名（如 3d、3d-editor、v2h、5y3m），
-        // 会把标识符误译成「3 天之前」。真正的相对时间（"3 days ago"）仍由上一条
-        // 相对时间规则正常翻译，纯缩写 "3d" 宁可漏译也不误伤标识符。
+        // 会把标识符误译成「3 天之前」。缩写只在明确的 ago 语境下翻译；裸 3d/2y
+        // 是仓库名、文件名或标识符，必须原样保留。
+        [/\b(\d+)(y|h|d|w|m)\s+ago\b/i, function (all, count, suffix) {
+            var suffixKey = {y: '年', h: '小时', d: '天', w: '周', m: '个月'};
+            return count + ' ' + suffixKey[suffix.toLowerCase()] + '之前';
+        }],
     ],
     "title": {
         "static": {
@@ -20310,6 +20314,10 @@ defineI18nPage(I18N["zh-CN"], "settings/apps", () => ({ // 设置 - 开发者设
                 "The full URL to redirect to after a user authorizes an installation.": "用户授权安装后重定向到的完整地址。",
                 "Callback URL documentation": "回调地址文档",
                 "Add Callback URL": "添加回调地址",
+                "Learn more about secure use of redirect URIs": "了解如何安全使用重定向 URI",
+                "Add redirect URI": "添加重定向 URI",
+                "e.g. https://example.com/auth": "例如 https://example.com/auth",
+                "Allow wildcard matching": "允许通配符匹配",
 
                 "Callback URL": "回调地址",
                 "Expire user authorization tokens": "用户授权令牌",
@@ -20333,21 +20341,30 @@ defineI18nPage(I18N["zh-CN"], "settings/apps", () => ({ // 设置 - 开发者设
                     "Redirect users to the 'User authorization callback URL' after installations are updated (E.g repositories added/removed).": "在安装后更新时将用户重定向到 “用户授权回调网址”（例如: 添加/删除仓库）。",
 
             "Webhook": "Web 钩子",
-                "Active": "活跃",
-                    "We will deliver event details when this hook is triggered.": "当钩子被触发时，我们将提供事件详细信息。",
-                "Webhook URL": "Web 钩子网址",
+                "Active": "已启用",
+                    "We will deliver event details when this hook is triggered.": "触发此钩子时，我们会发送事件详细信息。",
+                "Webhook URL": "Webhook 地址",
                     "Events will POST to this URL. Read our": "事件将 POST 到此网址。阅读",
+                    "Events will POST to this URL with a webhook.": "事件将通过 Webhook POST 到此地址。",
                     "webhook documentation": "关于 Web 钩子",
                     "for more information.": "以获取更多信息。",
-                "Secret": "机密",
+                "Secret": "密钥",
+                    "Set a secret to secure your webhooks.": "设置一个密钥以保护你的 Webhook。",
                     "Read our": "阅读我们",
-                    "webhook secret documentation": "Web 钩子机密文档",
+                    "webhook secret documentation": "Webhook 密钥文档",
 
             "Permissions": "权限",
-                "User permissions are granted on an individual user basis as part of the": "用户权限的授予是以单个用户为基础的，是一个环节",
+                "User permissions are granted on an individual user basis as part of the": "用户权限按单个用户授予，作为",
+                "user permissions": "用户权限",
+                "These": "这些",
+                "are granted on an individual user basis as part of the": "按单个用户授予，作为",
+                "These user permissions are granted on an individual user basis as part of the user authorization flow.": "这些用户权限按单个用户授予，属于用户授权流程的一部分。",
                 "User authorization flow": "用户授权流程",
+                "user authorization flow": "用户授权流程",
                 "permissions documentation": "权限文档",
                 "for information about specific permissions.": "以了解关于特定权限的信息。",
+                "Enterprise permissions": "企业权限",
+                    "Enterprise permissions permit access to enterprise account resources.": "企业权限允许访问企业账户资源。",
 
                 "Access:": "访问权限：",
                 "Select an access level": "选择访问级别",
@@ -44657,6 +44674,25 @@ defineI18nPage(I18N["zh-CN"], "repository/agents", () => ({
     }
 
     /**
+     * 判断一段文本是否像路径、文件名、仓库名、作者名或其他标识符。
+     * 这类文本属于“名字”而不是界面文案，不能进入词库/正则翻译，
+     * 否则 3d-editor、2y、v2h、abc3d 会被时间规则误译成“3 天之前”。
+     */
+    function looksLikeIdentifierText(text) {
+        if (typeof text !== 'string') return false;
+        const s = text.trim();
+        if (!s || /\s/.test(s)) return false; // 有空格的按界面文案处理
+        if (/^https?:\/\//i.test(s) || s.startsWith('/') || s.startsWith('@')) return true;
+        if (/^[0-9a-f]{7,40}$/i.test(s)) return true; // 提交 SHA
+        if (/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.*-]+(?:\/[A-Za-z0-9_.*-]+)*$/.test(s)) return true; // owner/repo/path
+        if (/^[A-Za-z0-9_.-]+\.(?:js|jsx|mjs|cjs|ts|tsx|json|md|markdown|yml|yaml|html?|css|scss|less|txt|csv|xml|toml|ini|lock|png|jpe?g|gif|svg|webp|ico|pdf|zip|gz|tar|sh|bash|ps1|bat|cmd|go|rs|java|kt|rb|php|c|cc|cpp|h|hpp|cs|swift|sql|vue|svelte|py|ipynb|log|env|gitignore|dockerfile)$/i.test(s)) return true; // 文件名
+        // 数字紧挨 y/h/d/w/m 的短标识：3d、2y、v2h、5y3m、3d-editor
+        if (/^\d+[yhdwm](?:[._-][A-Za-z0-9]+)*$/i.test(s)) return true;
+        if (/^[A-Za-z][A-Za-z0-9]*\d+[yhdwm](?:[._-][A-Za-z0-9]+)*$/i.test(s)) return true;
+        return false;
+    }
+
+    /**
      * Fork: GitHub Docs 非中文语言页自动切到官方简体中文，
      * 之后仍由本插件继续把官方中文页里残留的英文界面文案翻完。
      */
@@ -45886,6 +45922,42 @@ defineI18nPage(I18N["zh-CN"], "repository/agents", () => ({
     }
 
     /**
+     * 名称类文本不参与翻译：路径、文件/文件夹名、仓库名、作者名、分支名等。
+     * 返回 true 时既跳过文本节点本身，也跳过其属性文案。
+     */
+    function isIdentifierNode(node) {
+        const text = node && node.nodeValue;
+        if (looksLikeIdentifierText(text)) return true;
+        const el = node && node.parentElement;
+        if (!el) return false;
+        if (isCodeLikeNode(node)) return true;
+        if (isBreadcrumbIdentifierLink(el)) return true;
+
+        const link = el.closest?.('a[href]');
+        if (link) {
+            const hoverType = (link.getAttribute('data-hovercard-type') || '').toLowerCase();
+            if (/user|org|repo/.test(hoverType)) return true;
+
+            const href = link.getAttribute('href') || '';
+            const path = href.replace(/^https?:\/\/github\.com/i, '').split(/[?#]/)[0];
+            if (/^\/(?:[^\/?#]+\/)/.test(path)) {
+                const segments = path.split('/').filter(Boolean);
+                if (segments.includes(text.trim())) return true;
+                if (/\/(?:blob|tree|commits?|commit|releases?|tags?)\//.test(path) &&
+                    looksLikeIdentifierText(text)) return true;
+            }
+        }
+
+        const hints = [el.className, link?.className,
+            el.getAttribute('data-testid'), link?.getAttribute('data-testid')]
+            .filter(value => typeof value === 'string').join(' ');
+        if (/(repo|repository|author|owner|branch|filename|file[-_ ]?name|path|commit|treeitem)/i.test(hints) &&
+            looksLikeIdentifierText(text)) return true;
+
+        return false;
+    }
+
+    /**
      * 遍历节点树并进行翻译
      * @param {Node} rootNode - 要遍历的根节点
      */
@@ -45913,6 +45985,8 @@ defineI18nPage(I18N["zh-CN"], "repository/agents", () => ({
                     if (isBreadcrumbIdentifierLink(node)) {
                         return NodeFilter.FILTER_REJECT; // 跳过账号名 / 仓库名
                     }
+                } else if (node.nodeType === Node.TEXT_NODE && isIdentifierNode(node)) {
+                    return NodeFilter.FILTER_REJECT; // 路径、文件名、作者名等标识符不翻
                 }
                 return NodeFilter.FILTER_ACCEPT; // 接受其他节点
             }
@@ -45943,6 +46017,7 @@ defineI18nPage(I18N["zh-CN"], "repository/agents", () => ({
         // 文本域的子文本是它的默认值（用户内容），翻了就破坏编辑器内容（#727）
         if (node.parentElement?.tagName === 'TEXTAREA') return;
         if (isCodeLikeNode(node)) return; // 代码、路径、标识符不参与全量治理
+        if (isIdentifierNode(node)) return; // 路径、文件/文件夹名、仓库名、作者名等保持原文
         // Fork: 官方中文正文里存在 ** 渲染残留和港台旧译法，先全量清理再翻译。
         // 直接改 nodeValue 会让后续 transText 基于清理后的文本命中词条。
         const cleaned = sanitizePageText(node.nodeValue || '');
@@ -46166,6 +46241,7 @@ defineI18nPage(I18N["zh-CN"], "repository/agents", () => ({
     function transElementAttr(target, attrName) {
         const text = target[attrName];
         if (!text) return;
+        if (looksLikeIdentifierText(text)) return; // URL、路径、文件名等属性值保持原文
 
         // Docs 官方机翻也会写进 title / placeholder / aria-label / alt。
         // 先做中文质量治理，再查英文词库；治理本身命中时也要写回。
