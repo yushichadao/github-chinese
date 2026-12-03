@@ -1,0 +1,10 @@
+GitHub中文化增强版
+Copyright (c) 2026 yushichadao
+
+本项目是对 GitHub 界面中文化开源成果的深度改造，改造与新增部分包括：译法体系重建、相对时间接入与修正、悬停标签与无障碍标签补全、图片与徽章的运行时翻译、GitHub Docs 机器翻译的全站治理，以及浏览器扩展、官网下载站与全合一分发脚本。
+
+上游来源：
+  maboloshi/github-chinese   https://github.com/maboloshi/github-chinese
+  52cik/github-hans          https://github.com/52cik/github-hans
+
+原作者版权声明按许可证要求保留在脚本头部与 LICENSE 中。本项目及全部改造内容以 GNU General Public License v3.0 发布，许可证全文见 LICENSE。

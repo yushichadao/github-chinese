@@ -146,13 +146,14 @@
         chrome.runtime.onMessage.addListener(function (msg, sender, sendResponse) {
             if (!msg) return;
 
-            /* 功能状态兜底：不依赖主脚本是否成功注册菜单，popup 也能读到三个开关。 */
+            /* 功能状态兜底：不依赖主脚本是否成功注册菜单，popup 也能读到全部开关。 */
             if (msg.__ghcnStatusQuery === true) {
                 if (typeof sendResponse === 'function') sendResponse({
                     features: {
+                        ghcn_master: window.GM_getValue('ghcn_master', true),
                         enable_RegExp: window.GM_getValue('enable_RegExp', true),
                         enable_transDesc: window.GM_getValue('enable_transDesc', true),
-                        auto_zh_docs: window.GM_getValue('auto_zh_docs', true)
+                        docs_force_en: window.GM_getValue('docs_force_en', true)
                     },
                     host: window.location.hostname
                 });

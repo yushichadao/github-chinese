@@ -58,13 +58,20 @@
 
         var activate = function () {
             var next = !on;
+            // 立即乐观更新 UI：不依赖后续查询，避免 200ms 查询撞上页面重载拿不到状态、
+            // 误回退成“开启”，导致总开关看起来没有关闭态、连续点击失效。
+            renderMaster(next, tabId);
+            statusText.textContent = next
+                ? '正在开启汉化，页面即将刷新……'
+                : '正在关闭汉化，页面即将显示原文……';
             chrome.tabs.sendMessage(tabId, {
                 __ghcnFeatureToggle: true,
                 key: 'ghcn_master',
                 value: next
             }, function () {
                 void chrome.runtime.lastError;
-                setTimeout(function () { chrome.tabs.reload(tabId); query(); }, 200);
+                // 页面重载由内容脚本的 ghcn-feature-toggle 监听负责，这里只延后刷新一次状态。
+                setTimeout(query, 900);
             });
         };
         masterBox.onclick = activate;
@@ -185,9 +192,12 @@
                     return;
                 }
 
-                // 兼容旧协议：从已注册菜单读取状态。
-                setStatus(host, true);
-                renderMaster(true, tab.id);
+                // 查询失败（内容脚本尚未注入或页面重载中）：不猜成开启，
+                // 直接读取 localStorage 里的总开关值，保持与勾选态一致。
+                var stored = window.localStorage.getItem('github-chinese-ext:ghcn_master');
+                var masterOn = stored === null ? true : stored === 'true';
+                setStatus(host, masterOn);
+                renderMaster(masterOn, tab.id);
                 chrome.tabs.sendMessage(tab.id, { __ghcnMenuQuery: true }, function (resp) {
                     var err = chrome.runtime.lastError;
                     if (err || !resp || !resp.menus || !resp.menus.length) {

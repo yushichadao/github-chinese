@@ -1,0 +1,99 @@
+{
+  "manifest_version": 3,
+  "name": "GitHub中文化增强版",
+  "short_name": "GitHub中文化增强版",
+  "version": "1.9.6",
+  "description": "以英文为可信源，按内地译法增强 GitHub 全站与 Docs 的简体中文显示；保留品牌名、代码标识符与路径。支持悬停提示、徽章与 404 插图翻译，无需安装油猴。",
+  "homepage_url": "https://github.com/yushichadao/github-chinese",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    },
+    "default_title": "GitHub中文化增强版设置"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": [
+    "storage",
+    "activeTab",
+    "notifications"
+  ],
+  "host_permissions": [
+    "https://github.com/*",
+    "https://docs.github.com/*",
+    "https://skills.github.com/*",
+    "https://gist.github.com/*",
+    "https://education.github.com/*",
+    "https://www.githubstatus.com/*",
+    "https://fanyi.iflyrec.com/*",
+    "https://learn.github.com/*",
+    "https://au.githubstatus.com/*",
+    "https://eu.githubstatus.com/*",
+    "https://jp.githubstatus.com/*",
+    "https://us.githubstatus.com/*",
+    "https://github.blog/*",
+    "https://help.github.com/*",
+    "https://support.github.com/*",
+    "https://cli.github.com/*",
+    "https://github.community/*",
+    "https://githubuniverse.com/*",
+    "https://github.careers/*",
+    "https://www.github.careers/*",
+    "https://codeql.github.com/*",
+    "https://resources.github.com/*",
+    "https://shop.github.com/*",
+    "https://thegithubshop.com/*",
+    "https://githubstatus.com/*",
+    "https://github.co/*",
+    "https://copilot.github.trust.page/*",
+    "https://ghec.github.trust.page/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://github.com/*",
+        "https://docs.github.com/*",
+        "https://skills.github.com/*",
+        "https://gist.github.com/*",
+        "https://education.github.com/*",
+        "https://www.githubstatus.com/*",
+        "https://learn.github.com/*",
+        "https://au.githubstatus.com/*",
+        "https://eu.githubstatus.com/*",
+        "https://jp.githubstatus.com/*",
+        "https://us.githubstatus.com/*",
+        "https://github.blog/*",
+        "https://help.github.com/*",
+        "https://support.github.com/*",
+        "https://cli.github.com/*",
+        "https://github.community/*",
+        "https://githubuniverse.com/*",
+        "https://github.careers/*",
+        "https://www.github.careers/*",
+        "https://codeql.github.com/*",
+        "https://resources.github.com/*",
+        "https://shop.github.com/*",
+        "https://thegithubshop.com/*",
+        "https://githubstatus.com/*",
+        "https://github.co/*",
+        "https://copilot.github.trust.page/*",
+        "https://ghec.github.trust.page/*"
+      ],
+      "js": [
+        "gm-shim.js",
+        "github-chinese-bilingual.user.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": false
+    }
+  ]
+}
