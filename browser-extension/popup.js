@@ -6,11 +6,14 @@
 
     var list = document.getElementById('menu-list');
     var statusText = document.getElementById('status-text');
+    var masterBox = document.getElementById('master-toggle');
+    var masterState = document.getElementById('master-state');
+    var masterSwitch = document.getElementById('master-switch');
 
     var FEATURES = [
         { id: 'enable_RegExp', name: '正则功能' },
         { id: 'enable_transDesc', name: '描述翻译' },
-        { id: 'auto_zh_docs', name: 'Docs 自动切中文' }
+        { id: 'docs_force_en', name: 'Docs 机翻重译' }
     ];
 
     var SUPPORTED_HOSTS = [
@@ -33,14 +36,41 @@
         return SUPPORTED_HOSTS.indexOf(host.toLowerCase()) !== -1;
     }
 
-    function setStatus(host) {
+    function setStatus(host, masterOn) {
+        if (masterOn === false) {
+            statusText.textContent = '汉化已关闭，当前显示站点原文';
+            return;
+        }
         if (host === 'docs.github.com') {
-            statusText.textContent = '扩展已启用，正在重译 Docs 中文页';
+            statusText.textContent = '扩展已启用，正在重译 Docs 官方机翻';
         } else if (isSupported(host)) {
             statusText.textContent = '扩展已启用，正在增强 ' + host + ' 中文显示';
         } else {
             statusText.textContent = '扩展已启用，' + host + ' 无需汉化';
         }
+    }
+
+    function renderMaster(on, tabId) {
+        masterBox.classList.toggle('off', !on);
+        masterSwitch.classList.toggle('on', !!on);
+        masterState.textContent = on ? '已开启，点击关闭并显示原文' : '已关闭，点击开启并汉化';
+        masterBox.setAttribute('aria-label', '汉化总开关，当前' + (on ? '开启' : '关闭'));
+
+        var activate = function () {
+            var next = !on;
+            chrome.tabs.sendMessage(tabId, {
+                __ghcnFeatureToggle: true,
+                key: 'ghcn_master',
+                value: next
+            }, function () {
+                void chrome.runtime.lastError;
+                setTimeout(function () { chrome.tabs.reload(tabId); query(); }, 200);
+            });
+        };
+        masterBox.onclick = activate;
+        masterBox.onkeydown = function (e) {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activate(); }
+        };
     }
 
     function splitLabel(label) {
@@ -95,10 +125,11 @@
 
     function featureRow(item, tabId) {
         return makeRow(item, tabId, function (done) {
+            var next = !item.on;
             chrome.tabs.sendMessage(tabId, {
                 __ghcnFeatureToggle: true,
                 key: item.id,
-                value: !item.on
+                value: next
             }, function () {
                 void chrome.runtime.lastError;
                 done();
@@ -115,6 +146,12 @@
         });
     }
 
+    function renderMasterFromStatus(statusResp) {
+        var on = !!(statusResp && statusResp.features && statusResp.features.ghcn_master !== undefined
+            ? statusResp.features.ghcn_master : true);
+        renderMaster(on, statusResp && statusResp.tabId);
+    }
+
     function renderMenus(menus, tabId) {
         list.innerHTML = '';
         Object.keys(menus).forEach(function (id) {
@@ -127,7 +164,7 @@
     function showEmpty(tab) {
         var host = getHost(tab);
         list.innerHTML = '<div class="empty">内容脚本正在加载，刷新页面后即可使用开关。<br>' +
-            'Docs 中文页也会按内地译法重译，不只是非中文页跳转。</div>';
+            'Docs 中英文页都按内地译法重译，不留官方机翻。</div>';
     }
 
     function query() {
@@ -135,17 +172,22 @@
             var tab = tabs && tabs[0];
             if (!tab) return;
             var host = getHost(tab);
-            setStatus(host);
 
             // 新协议：直接向内容脚本查询功能状态。即使主脚本没有注册菜单，开关也能显示。
             chrome.tabs.sendMessage(tab.id, { __ghcnStatusQuery: true }, function (statusResp) {
                 var statusErr = chrome.runtime.lastError;
                 if (!statusErr && statusResp && statusResp.features) {
+                    var masterOn = statusResp.features.ghcn_master !== undefined
+                        ? !!statusResp.features.ghcn_master : true;
+                    setStatus(host, masterOn);
+                    renderMaster(masterOn, tab.id);
                     renderFeatures(statusResp.features, tab.id);
                     return;
                 }
 
                 // 兼容旧协议：从已注册菜单读取状态。
+                setStatus(host, true);
+                renderMaster(true, tab.id);
                 chrome.tabs.sendMessage(tab.id, { __ghcnMenuQuery: true }, function (resp) {
                     var err = chrome.runtime.lastError;
                     if (err || !resp || !resp.menus || !resp.menus.length) {
