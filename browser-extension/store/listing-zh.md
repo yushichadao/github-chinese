@@ -26,7 +26,7 @@ GitHub中文化增强版，把 GitHub 界面与 Docs 文档译成简体中文，
 
 隐私与权限
 
-扩展默认只做本地词典替换，不上传页面内容，不收集账号、Cookie 或浏览历史，也不包含远程代码。仅“描述翻译”功能在遇到词库里没有的仓库简介时，会把该段简介文本发送到讯飞听见公共翻译接口；该开关可在扩展弹出面板中关闭。权限用途详见 PERMISSIONS.md，隐私政策见 https://cub3d-editor.cn/github-chinese/privacy-policy.html 。
+扩展默认只做本地词典替换，不上传页面内容，不收集账号、Cookie 或浏览历史，也不包含远程代码。仅“描述翻译”功能在遇到词库里没有的仓库简介时，会把该段简介文本发送到讯飞听见公共翻译接口；该开关可在扩展弹出面板中关闭。权限用途详见 PERMISSIONS.md，隐私政策见 https://yushichadao.github.io/github-chinese/privacy-policy.html 。
 
 开源与许可
 

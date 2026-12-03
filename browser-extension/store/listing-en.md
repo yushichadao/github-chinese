@@ -26,7 +26,7 @@ What it does
 
 Privacy and permissions
 
-Everything runs locally by default. The extension does not upload page content, collect account data, cookies or browsing history, and contains no remote code. The optional "description translation" feature sends only an untranslated repository description to iFlyrec's public translation endpoint when enabled; it can be turned off from the extension's popup. See PERMISSIONS.md for permission details and https://cub3d-editor.cn/github-chinese/privacy-policy.html for the privacy policy.
+Everything runs locally by default. The extension does not upload page content, collect account data, cookies or browsing history, and contains no remote code. The optional "description translation" feature sends only an untranslated repository description to iFlyrec's public translation endpoint when enabled; it can be turned off from the extension's popup. See PERMISSIONS.md for permission details and https://yushichadao.github.io/github-chinese/privacy-policy.html for the privacy policy.
 
 Open source
 

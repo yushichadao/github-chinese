@@ -59,7 +59,7 @@ cp github-chinese-bilingual.user.js browser-extension/github-chinese-bilingual.u
 
 `store/` 目录放着上架所需的中英文文案、权限说明、1280×800 截图和宣传图；`tools/generate_store_assets.py` 可从仓库已有截图重新生成这些素材，`tools/package_extension.py` 负责重新打包并做静态校验。
 
-仓库根目录的 `github-chinese-extension.zip` 就是上传包，manifest.json 位于压缩包根目录。隐私政策页面在 `docs/privacy-policy.html`，已随落地页发布在 `https://cub3d-editor.cn/github-chinese/privacy-policy.html`，把这个地址填入商店的“隐私政策网址”字段即可。旧的 GitHub Pages 地址已失效。详细说明见 `store/README.md`。
+仓库根目录的 `github-chinese-extension.zip` 就是上传包，manifest.json 位于压缩包根目录。隐私政策页面在 `docs/privacy-policy.html`，由 GitHub Pages 从 main 分支的 `/docs` 目录发布，地址为 `https://yushichadao.github.io/github-chinese/privacy-policy.html`，把它填入商店的“隐私政策网址”字段即可。详细说明见 `store/README.md`。
 
 ## 许可
 
