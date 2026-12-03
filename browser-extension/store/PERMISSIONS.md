@@ -29,5 +29,5 @@
 - 本地存储：开关状态与未命中词条记录保存在页面 `localStorage`，键名前缀为 `github-chinese-ext:`。用户可通过扩展菜单“清空记录”删除。
 - 不包含分析、广告、遥测或远程脚本加载。
 
-隐私政策：https://yushichadao.github.io/github-chinese/privacy-policy.html
+隐私政策：https://cub3d-editor.cn/github-chinese/privacy-policy.html
 | `https://github.blog/*`, `https://cli.github.com/*`, `https://learn.github.com/*`, `https://help.github.com/*`, `https://support.github.com/*`, `https://codeql.github.com/*`, `https://resources.github.com/*`, `https://githubuniverse.com/*`, `https://github.careers/*`, `https://shop.github.com/*` 等 GitHub 官方站点 | 用于补齐这些站点上残留的英文界面文案。 |

@@ -16,11 +16,11 @@
 
 ## 隐私政策托管
 
-隐私政策页面在 `docs/privacy-policy.html`。仓库没有 `main` 分支，GitHub Pages 实际配置为 `bilingual-contrast` 分支的 `/docs` 目录，已生效。访问地址为：
+隐私政策页面在 `docs/privacy-policy.html`，同时作为落地页的一部分发布在独立服务器上，实际可访问地址是：
 
-https://yushichadao.github.io/github-chinese/privacy-policy.html
+https://cub3d-editor.cn/github-chinese/privacy-policy.html
 
-确认页面可以打开，再把该地址填入商店的“隐私政策网址”字段。若你使用其他托管方式，把文件传上去并替换文案里的 URL 即可。
+把这个地址填入商店的“隐私政策网址”字段。旧的 GitHub Pages 地址 `yushichadao.github.io/github-chinese/privacy-policy.html` 已失效（404），不要再填。仓库唯一维护分支是 main，旧的 bilingual-contrast 与 gh-pages 已删除。
 
 ## 提交前检查
 
