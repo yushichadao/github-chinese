@@ -14,15 +14,15 @@
       "category": "浏览器扩展",
       "version": "1.9.6",
       "size": 1027978,
-      "sha256": "6415bc8c6895be2d027ac87e7a93a9cfc31969113f406c2f09aed91425423430",
+      "sha256": "8432cd9c04ea8ac3bfcd88edddb9b87cd22572c68890d55fb7c3c2c2e67cf3e9",
       "url": "downloads/github-chinese-extension.zip"
     },
     "main.user.js": {
       "title": "模块化主脚本",
       "category": "油猴脚本",
       "version": "1.9.6",
-      "size": 159271,
-      "sha256": "04ab9838e98235694a8c80db70ee816a74dd819bef50d2af2f8a0397a1e456ef",
+      "size": 159267,
+      "sha256": "152739b450f81918616692360d3399c5f28610ef2793794576f3d7e12150a27f",
       "url": "downloads/main.user.js"
     },
     "bilingual-patch.js": {
