@@ -34,7 +34,7 @@
 // @match        https://gist.github.com/*
 // @match        https://education.github.com/*
 // @match        https://www.githubstatus.com/*
-// @require      https://raw.githubusercontent.com/yushichadao/github-chinese/gh-pages/locals.js?v1.9.6
+// @require      https://raw.githubusercontent.com/yushichadao/github-chinese/main/locals.js?v1.9.6
 // @run-at       document-start
 // @grant        GM_addStyle
 // @grant        GM_xmlhttpRequest
