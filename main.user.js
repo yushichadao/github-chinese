@@ -4,7 +4,7 @@
 // @description  以英文为可信源，按内地译法增强 GitHub 全站与 Docs 的简体中文显示；保留品牌名、代码标识符与路径。基于开源成果深度改造。
 // @copyright    2021, 沙漠之子 (https://maboloshi.github.io/Blog)；改造与新增部分 Copyright (c) 2026 yushichadao
 // @icon         https://github.githubassets.com/pinned-octocat.svg
-// @version      1.9.5.1-zhcn-3
+// @version      1.9.6-zhcn-3
 // @author       yushichadao（基于沙漠之子 / 楼教主的开源成果深度改造）
 // @license      GPL-3.0
 // @match        https://github.com/*
@@ -34,7 +34,7 @@
 // @match        https://gist.github.com/*
 // @match        https://education.github.com/*
 // @match        https://www.githubstatus.com/*
-// @require      https://raw.githubusercontent.com/yushichadao/github-chinese/gh-pages/locals.js?v1.9.5.1
+// @require      https://raw.githubusercontent.com/yushichadao/github-chinese/gh-pages/locals.js?v1.9.6
 // @run-at       document-start
 // @grant        GM_addStyle
 // @grant        GM_xmlhttpRequest
@@ -72,6 +72,963 @@
         return out;
     }
 
+/* ===== 语境识别模块 BEGIN ===== */
+    /* 语境感知消歧：同一原文按 DOM 环境选译法。
+     * 词条来自 _test/语境词条_试点.json，译文由 AI 逐条判断。
+     * 本模块只负责识别环境并选值，不生成译文。
+     * 优先级：语境整句 > 整句 staticDict > 语境裸词 > 正则。
+     */
+    const GH_CONTEXT_TERMS = {
+  "_说明": "语境感知消歧试点词条。每条 value 由 AI 逐条判断写出，非脚本生成。parent/ancestor/near/path/attr/self/attrs/section/heading/tableHead/link/button/form/chain/pageType 以及 require/exclude 是识别条件（正则源码字符串），只负责选译法，不生成译文。硬原则：面向中国用户，禁止歧义。每个多义词必须有一条无条件默认译法，且默认值必须通顺、读得懂；绝不允许回退到会读不通的裸词值；虚词和不通顺的裸键不接入本模块。匹配顺序：按条件强度选最精确译法 > 无条件默认 > 裸词库。",
+  "We": {
+    "note": "规则总表二.9 点名。歧义高危：日历表头是周三（日一二三四五六），确认弹窗是第一人称“我们”。默认必须是“我们”——“三 will not 设置重定向”读不通，属禁止的歧义；星期表头靠强条件命中“三”。",
+    "variants": [
+      {
+        "value": "三",
+        "near": "\\b(Su|Mo|Tu|We|Th|Fr|Sa)\\b.*\\b(Su|Mo|Tu|We|Th|Fr|Sa)\\b",
+        "note": "near 含完整星期缩写序列（日一二三四五六表头），命中周三"
+      },
+      {
+        "value": "三",
+        "parent": "^(th|td)$",
+        "near": "\\b(Su|Mo|Tu|We|Th|Fr|Sa)\\b",
+        "note": "日历单元格，父元素是 th/td 且含星期缩写"
+      },
+      {
+        "value": "我们",
+        "note": "无条件默认：第一人称，任何未识别为日历的语境都读得通，杜绝“三 will not”"
+      }
+    ]
+  },
+  "checkout": {
+    "note": "清单第 2 组。git 检出与商店结账。默认“检出”在 GitHub 主语境通顺，商店靠 near/path 命中“结账”。",
+    "variants": [
+      {
+        "value": "结账",
+        "near": "\\b(shipping|cart|price|purchase|order|subtotal|payment|billing)\\b",
+        "note": "商店结账语境"
+      },
+      {
+        "value": "结账",
+        "attr": "aria-label|title",
+        "path": "/marketplace|/sponsors|/billing",
+        "note": "商店页提示文案"
+      },
+      {
+        "value": "检出",
+        "note": "无条件默认：GitHub 主语境是 git 检出"
+      }
+    ]
+  },
+  "Checkout now": {
+    "note": "清单第 2 组，商店语境整句。",
+    "variants": [
+      {
+        "value": "立即结账",
+        "note": "商店按钮"
+      }
+    ]
+  },
+  "Release notes": {
+    "note": "清单第 3 组。大小写两版统一。",
+    "variants": [
+      {
+        "value": "发行说明",
+        "note": "统一译法"
+      }
+    ]
+  },
+  "Release Notes": {
+    "note": "清单第 3 组。大小写两版统一。",
+    "variants": [
+      {
+        "value": "发行说明",
+        "note": "统一译法"
+      }
+    ]
+  },
+  "Immutable releases": {
+    "note": "清单第 3 组。releases 按全库口径为发行版。",
+    "variants": [
+      {
+        "value": "不可变发行版",
+        "note": "GitHub 产品术语"
+      }
+    ]
+  },
+  "Release and Indemnification": {
+    "note": "清单第 3 组，法律条款语境。",
+    "variants": [
+      {
+        "value": "免责与赔偿",
+        "note": "法律条款标题"
+      }
+    ]
+  },
+  "head branch": {
+    "note": "清单第 5 组。与 Copy head branch name 的“头部分支”统一。",
+    "variants": [
+      {
+        "value": "头部分支",
+        "note": "git 语境"
+      }
+    ]
+  },
+  "detached HEAD": {
+    "note": "清单第 5 组。git 术语，按通行译法。",
+    "variants": [
+      {
+        "value": "分离头指针",
+        "note": "git 术语"
+      }
+    ]
+  },
+  "Head of Engineering": {
+    "note": "清单第 5 组，人物头衔语境，不能套 git 译法。",
+    "variants": [
+      {
+        "value": "工程负责人",
+        "note": "人物头衔"
+      }
+    ]
+  },
+  "Head of Social Impact": {
+    "note": "清单第 5 组，人物头衔语境。",
+    "variants": [
+      {
+        "value": "社会影响力负责人",
+        "note": "人物头衔"
+      }
+    ]
+  },
+  "Roadmap stages": {
+    "note": "清单第 6 组，路线图阶段语境。",
+    "variants": [
+      {
+        "value": "路线图阶段",
+        "note": "路线图导航"
+      }
+    ]
+  },
+  "By Stage": {
+    "note": "清单第 6 组，导航项。",
+    "variants": [
+      {
+        "value": "按阶段",
+        "note": "筛选/导航"
+      }
+    ]
+  },
+  "Shipping calculated at checkout.": {
+    "note": "清单第 2 组，之前漏译。",
+    "variants": [
+      {
+        "value": "运费在结账时计算。",
+        "note": "商店结账说明"
+      }
+    ]
+  },
+  "Follow issues and pull requests to see how projects evolve": {
+    "note": "清单第 4 组，之前漏译，社交关注语境。",
+    "variants": [
+      {
+        "value": "关注议题和拉取请求，了解项目的演进。",
+        "note": "社交关注"
+      }
+    ]
+  },
+  "Primary": {
+    "note": "规则总表二.9 点名。账单联系人“主要”与外观设置“主色”。默认“主要”读得通。",
+    "variants": [
+      {
+        "value": "主色",
+        "near": "\\b(color|theme|appearance|background|accent)\\b",
+        "note": "外观设置"
+      },
+      {
+        "value": "主要",
+        "note": "无条件默认：账单联系人等，读得通"
+      }
+    ]
+  },
+  "profile": {
+    "note": "规则总表二.9 点名。个人资料/简介/配置文件。默认“个人资料”通顺。",
+    "variants": [
+      {
+        "value": "配置文件",
+        "near": "\\b(config|yaml|yml|file|json|toml|editorconfig)\\b",
+        "note": "配置文件语境"
+      },
+      {
+        "value": "简介",
+        "attr": "alt|title",
+        "near": "\\b(avatar|image|picture)\\b",
+        "note": "头像说明"
+      },
+      {
+        "value": "个人资料",
+        "note": "无条件默认：社交语境，读得通"
+      }
+    ]
+  },
+  "session": {
+    "note": "规则总表二.9 点名。会话与任务。默认“会话”通顺。",
+    "variants": [
+      {
+        "value": "任务",
+        "near": "\\b(agent|coding|copilot|cloud|workspace)\\b",
+        "note": "Copilot 智能体任务"
+      },
+      {
+        "value": "会话",
+        "note": "无条件默认：登录会话，读得通"
+      }
+    ]
+  },
+  "usage": {
+    "note": "规则总表二.9 点名。用量与使用。默认“使用”通顺。",
+    "variants": [
+      {
+        "value": "用量",
+        "near": "\\b(billing|quota|limit|meter|charge|cost|month|allowance|plan)\\b",
+        "note": "计费用量"
+      },
+      {
+        "value": "使用",
+        "note": "无条件默认：普通名词，读得通"
+      }
+    ]
+  },
+  "Open": {
+    "note": "词库冲突词。打开/开放/已打开。默认“打开”（动作）在按钮语境通顺。",
+    "variants": [
+      {
+        "value": "已打开",
+        "near": "\\b(reopened|closed|state|status)\\b",
+        "note": "议题状态"
+      },
+      {
+        "value": "开放",
+        "near": "\\b(source|data|access|api|platform|community)\\b",
+        "note": "开放/开源语境"
+      },
+      {
+        "value": "打开",
+        "note": "无条件默认：按钮动作，读得通"
+      }
+    ]
+  },
+  "Active": {
+    "note": "词库冲突词。活跃/进行中/已启用。默认“活跃”通顺。",
+    "variants": [
+      {
+        "value": "活跃",
+        "near": "\\b(user|member|contributor|community|stargazer)\\b",
+        "note": "用户活跃度"
+      },
+      {
+        "value": "进行中",
+        "near": "\\b(workflow|run|job|status|process|task)\\b",
+        "note": "运行状态"
+      },
+      {
+        "value": "已启用",
+        "near": "\\b(setting|toggle|enabled|disabled|flag)\\b",
+        "note": "开关状态"
+      },
+      {
+        "value": "活跃",
+        "note": "无条件默认：读得通"
+      }
+    ]
+  },
+  "Write": {
+    "note": "词库冲突词。可写/撰写/编辑。默认“撰写”（动作）通顺。",
+    "variants": [
+      {
+        "value": "可写",
+        "near": "\\b(read|permission|access|role)\\b",
+        "note": "权限语境"
+      },
+      {
+        "value": "撰写",
+        "near": "\\b(release|notes|post|article|comment)\\b",
+        "note": "写作动作"
+      },
+      {
+        "value": "撰写",
+        "note": "无条件默认：动作，读得通"
+      }
+    ]
+  },
+  "public": {
+    "note": "词库冲突词。公开与公共。默认“公开”（GitHub 仓库可见性主语境）通顺。",
+    "variants": [
+      {
+        "value": "公开",
+        "near": "\\b(repository|repo|project|gist|package|visibility)\\b",
+        "note": "仓库可见性"
+      },
+      {
+        "value": "公共",
+        "near": "\\b(roadmap|service|benefit|good|interest)\\b",
+        "note": "公共事务语境"
+      },
+      {
+        "value": "公开",
+        "note": "无条件默认：仓库可见性，读得通"
+      }
+    ]
+  },
+  "Try again": {
+    "note": "第二批冲突词。导出显示五种译法，其中“请上传”只在公共区出现且不适合裸键。默认“重试”读得通。",
+    "variants": [
+      {
+        "value": "请重试",
+        "path": "/settings/security|/session|/login|/logout|/password_reset",
+        "note": "安全、登录、会话失败语境"
+      },
+      {
+        "value": "请尝试",
+        "path": "/releases|/tags",
+        "note": "发行版与标签页的空状态提示"
+      },
+      {
+        "value": "重试",
+        "note": "无条件默认：按钮动作，读得通"
+      }
+    ]
+  },
+  "Alphabetical": {
+    "note": "第二批冲突词。排序方式标签。默认“按字母顺序”通顺。",
+    "variants": [
+      {
+        "value": "A-Z",
+        "path": "/marketplace",
+        "note": "市场页排序标签，沿用原口径"
+      },
+      {
+        "value": "按字母顺序",
+        "note": "无条件默认：界面排序项，读得通"
+      }
+    ]
+  },
+  "assigned": {
+    "note": "第二批冲突词。过去式分词，默认“已分配”通顺；“分配给”要接后文 to 才通顺。",
+    "variants": [
+      {
+        "value": "分配给",
+        "near": "\\bassigned\\s+to\\b",
+        "note": "后面接被分配对象"
+      },
+      {
+        "value": "已分配",
+        "note": "无条件默认：状态描述，读得通"
+      }
+    ]
+  },
+  "closed": {
+    "note": "第二批冲突词。状态与动作混用，默认“已关闭”通顺。",
+    "variants": [
+      {
+        "value": "关闭于",
+        "near": "\\b(on|at)\\b.*\\b\\d{4}\\b",
+        "note": "后接日期的关闭时间线"
+      },
+      {
+        "value": "已关闭",
+        "note": "无条件默认：议题/拉取请求/里程碑状态，读得通"
+      }
+    ]
+  },
+  "commits": {
+    "note": "第二批冲突词。提交名词与量词混用，默认“提交”通顺。",
+    "variants": [
+      {
+        "value": "个提交",
+        "path": "/pull",
+        "near": "\\b\\d+\\s+commits?\\b",
+        "note": "拉取请求里的数量"
+      },
+      {
+        "value": "次提交",
+        "near": "\\b\\d+\\s+commits?\\b",
+        "note": "个人主页/树/比较页的数量"
+      },
+      {
+        "value": "提交",
+        "note": "无条件默认：git 名词，读得通"
+      }
+    ]
+  },
+  "Contributing": {
+    "note": "第二批冲突词。贡献指南与贡献行为混用，默认“贡献指南”通顺。",
+    "variants": [
+      {
+        "value": "贡献",
+        "path": "/discussions|/community",
+        "note": "社区与讨论区的泛称"
+      },
+      {
+        "value": "贡献准则",
+        "path": "/compare",
+        "note": "比较页的贡献说明"
+      },
+      {
+        "value": "贡献指南",
+        "note": "无条件默认：仓库文档链接，读得通"
+      }
+    ]
+  },
+  "Deleted": {
+    "note": "第二批冲突词。删除状态与动作混用，默认“已删除”通顺。",
+    "variants": [
+      {
+        "value": "删除于",
+        "path": "/deleted_repositories",
+        "note": "已删除仓库列表带日期"
+      },
+      {
+        "value": "删除",
+        "path": "/pull",
+        "note": "拉取请求文件状态动作"
+      },
+      {
+        "value": "已删除",
+        "note": "无条件默认：状态，读得通"
+      }
+    ]
+  },
+  "Name": {
+    "note": "第二批冲突词。名称、昵称、仓库名混用，默认“名称”通顺。",
+    "variants": [
+      {
+        "value": "昵称",
+        "path": "/settings/profile$|/settings$",
+        "note": "个人资料显示名，收窄到精确设置页"
+      },
+      {
+        "value": "仓库名",
+        "near": "\\b(repo|repository)\\b",
+        "note": "新建仓库表单"
+      },
+      {
+        "value": "名称",
+        "note": "无条件默认：普通字段标签，读得通"
+      }
+    ]
+  },
+  "Note": {
+    "note": "第二批冲突词。备注、注意、注释混用，默认“注意”通顺。",
+    "variants": [
+      {
+        "value": "备注",
+        "path": "/settings/personal-access-tokens|/settings/tokens",
+        "note": "令牌备注字段"
+      },
+      {
+        "value": "注释",
+        "near": "\\b(comment|annotation|project)\\b",
+        "note": "项目与评论语境"
+      },
+      {
+        "value": "注意",
+        "note": "无条件默认：提示语气，读得通"
+      }
+    ]
+  },
+  "Order": {
+    "note": "第二批冲突词。排序字段名，默认“排序顺序”通顺。",
+    "variants": [
+      {
+        "value": "排序方式",
+        "path": "/orgs/people|/orgs/outside-collaborators|/orgs/pending_collaborators",
+        "note": "组织人员页排序方式"
+      },
+      {
+        "value": "排序顺序",
+        "note": "无条件默认：列表排序选项，读得通"
+      }
+    ]
+  },
+  "Secret": {
+    "note": "第二批冲突词。GitHub 功能统一“机密”，密钥是密码学本义，私密是可见性。默认“机密”。",
+    "variants": [
+      {
+        "value": "密钥",
+        "path": "/settings/apps|/orgs/settings/apps",
+        "note": "OAuth 应用客户端密钥"
+      },
+      {
+        "value": "私密",
+        "path": "/gist|/orgs/teams|/orgs/new-team",
+        "note": "私密 Gist 与团队可见性"
+      },
+      {
+        "value": "机密",
+        "note": "无条件默认：GitHub Secrets 功能口径，读得通"
+      }
+    ]
+  },
+  "selected": {
+    "note": "第二批冲突词。选中状态与数量混用，默认“已选中”通顺。",
+    "variants": [
+      {
+        "value": "个被选中",
+        "near": "\\b\\d+\\s+selected\\b",
+        "note": "数量在前的条列"
+      },
+      {
+        "value": "已选中",
+        "note": "无条件默认：状态，读得通"
+      }
+    ]
+  },
+  "Changes requested": {
+    "note": "第二批冲突词。整句审查状态。默认“请求更改”通顺。",
+    "variants": [
+      {
+        "value": "已请求更改",
+        "path": "/pulls",
+        "note": "拉取请求列表状态标签"
+      },
+      {
+        "value": "更改请求",
+        "path": "/pull",
+        "note": "单个拉取请求标题"
+      },
+      {
+        "value": "请求更改",
+        "note": "无条件默认：审查动作，读得通"
+      }
+    ]
+  },
+  "Discard changes?": {
+    "note": "第二批冲突词。确认弹窗，默认“放弃更改？”通顺。",
+    "variants": [
+      {
+        "value": "是否放弃更改？",
+        "path": "/deployments|/actions/metrics",
+        "note": "部署与指标页正式确认框"
+      },
+      {
+        "value": "丢弃更改？",
+        "path": "/issues|/labels|/pulls",
+        "note": "议题与标签页沿用原口径"
+      },
+      {
+        "value": "放弃更改？",
+        "note": "无条件默认：通用确认框，读得通"
+      }
+    ]
+  },
+  "Filter by": {
+    "note": "第二批冲突词。筛选提示，默认“筛选”通顺；“使用”不能独立作筛选标签，已排除。",
+    "variants": [
+      {
+        "value": "筛选条件",
+        "path": "/pull",
+        "note": "单个拉取请求筛选栏"
+      },
+      {
+        "value": "筛选",
+        "note": "无条件默认：筛选控件标签，读得通"
+      }
+    ]
+  },
+  "New": {
+    "note": "第二批冲突词。新建按钮与“新”形容词混用，默认“新建”通顺。",
+    "variants": [
+      {
+        "value": "创建",
+        "path": "/issues|/labels|/pulls|/pull",
+        "note": "议题、标签、拉取请求创建动作"
+      },
+      {
+        "value": "新",
+        "near": "what(?:'|’)s|latest|recent",
+        "note": "What's New / 最新内容标题，不能套按钮动作"
+      },
+      {
+        "value": "新建",
+        "note": "无条件默认：按钮动作，读得通"
+      }
+    ]
+  },
+  "On": {
+    "note": "第二批冲突词。开关状态与介词混用，默认“开启”通顺。",
+    "variants": [
+      {
+        "value": "启用",
+        "path": "/settings/emails",
+        "note": "邮件设置开关"
+      },
+      {
+        "value": "在",
+        "path": "/pulse",
+        "note": "脉冲页时间介词"
+      },
+      {
+        "value": "在",
+        "near": "\\b(on|at)\\b.*\\b\\d{4}\\b",
+        "note": "日期语境的时间介词，不限页面"
+      },
+      {
+        "value": "开启",
+        "note": "无条件默认：开关状态，读得通"
+      }
+    ]
+  },
+  "here": {
+    "note": "第二批冲突词。链接文字与下载提示混用，默认“这里”通顺。",
+    "variants": [
+      {
+        "value": "下载",
+        "near": "\\b(download|invoice|pdf|statement)\\b",
+        "note": "账单与发票下载链接"
+      },
+      {
+        "value": "此处",
+        "path": "/education",
+        "note": "教育页链接文字"
+      },
+      {
+        "value": "这里",
+        "note": "无条件默认：链接文字，读得通"
+      }
+    ]
+  },
+  "Query": {
+    "note": "第二批冲突词。查询与搜索规则混用，默认“查询”通顺。",
+    "variants": [
+      {
+        "value": "规则",
+        "path": "/notifications",
+        "note": "通知过滤规则"
+      },
+      {
+        "value": "查询",
+        "note": "无条件默认：搜索查询，读得通"
+      }
+    ]
+  },
+  "Qualifier": {
+    "note": "第二批冲突词。搜索限定词与限定条件混用，默认“限定词”通顺。",
+    "variants": [
+      {
+        "value": "条件",
+        "path": "/attestations",
+        "note": "证明条件"
+      },
+      {
+        "value": "限定",
+        "path": "/deployments|/security|/actions/metrics",
+        "note": "部署、安全、指标的限定项"
+      },
+      {
+        "value": "限定词",
+        "note": "无条件默认：GitHub 搜索限定词，读得通"
+      }
+    ]
+  }
+};
+
+    /* 从翻译目标反推承载元素：
+     * target 可能是文本节点（node['data']）、元素（node.title）或 dataset 对象。
+     */
+    function resolveHostElement(target) {
+        if (!target) return null;
+        if (target.nodeType === Node.TEXT_NODE) return target.parentElement || null;
+        if (target.nodeType === Node.ELEMENT_NODE) return target;
+        // dataset 对象：Element.dataset 没有反向指针，靠调用点显式传入时不在此处理
+        return null;
+    }
+
+    /* 环境判断辅助：只读 DOM 结构与属性，不生成任何译文。 */
+    function contextAttr(node, name) {
+        if (!node || typeof node.getAttribute !== 'function') return '';
+        try { return String(node.getAttribute(name) || '').trim(); }
+        catch (e) { return ''; }
+    }
+    function contextText(node, cap) {
+        if (!node) return '';
+        let t = '';
+        try {
+            t = (node.nodeType === Node.TEXT_NODE)
+                ? String(node.nodeValue || node.data || '')
+                : String(node.textContent || '');
+        } catch (e) { t = ''; }
+        t = t.replace(/\s+/g, ' ').trim();
+        return (cap && t.length > cap) ? t.slice(0, cap) : t;
+    }
+    function contextChain(host, depth) {
+        const out = [];
+        let n = host;
+        let i = 0;
+        const max = depth || 5;
+        while (n && n.nodeType === Node.ELEMENT_NODE && i < max) {
+            out.push(n);
+            n = n.parentElement;
+            i += 1;
+        }
+        return out;
+    }
+    function contextAttrs(node, cap) {
+        const names = [
+            'id', 'role', 'data-testid', 'data-test-selector', 'data-view-component',
+            'aria-label', 'aria-labelledby', 'title', 'alt', 'placeholder',
+            'name', 'type', 'href', 'action', 'value', 'aria-selected', 'aria-expanded'
+        ];
+        const out = [];
+        for (const name of names) {
+            const v = contextAttr(node, name);
+            if (v) out.push(name + '=' + v);
+        }
+        return out.join(' ').slice(0, cap || 200);
+    }
+    function contextFind(host, predicate, depth) {
+        const chain = contextChain(host, depth || 6);
+        for (const node of chain) {
+            try { if (predicate(node)) return node; }
+            catch (e) { /* ignore */ }
+        }
+        return null;
+    }
+    function contextSiblingText(anchor, cap) {
+        const pieces = [];
+        const NODE_CAP = 140;
+        const push = (node) => {
+            const raw = contextText(node, 0);
+            // 超长节点视为正文容器，跳过，避免 README 整体进入 near
+            if (raw && raw.length <= 400 && pieces.join(' ').length < cap) {
+                pieces.push(raw.slice(0, NODE_CAP));
+            }
+        };
+        let sib = anchor && anchor.previousSibling;
+        let n = 0;
+        while (sib && n < 4) { push(sib); sib = sib.previousSibling; n += 1; }
+        sib = anchor && anchor.nextSibling;
+        n = 0;
+        while (sib && n < 4) { push(sib); sib = sib.nextSibling; n += 1; }
+        return pieces.join(' ').slice(0, cap);
+    }
+
+    /* 收集 text 附近的可信环境信号，供同形异义按语境选译：
+     * 1) 内联标签会把一句英文切成多个文本节点，"We" 常独占一个节点；
+     *    near 从真实文本节点向左右取兄弟，再补链上容器短文本。
+     * 2) self/chain/attrs 记录承载元素和多层祖先的标签、角色、data-testid。
+     * 3) section/heading/tableHead/link/button/form 记录页面语义区域。
+     * 4) path/pageType 记录 URL 与页面类型。
+     * 所有信号都封顶，长正文不灌入；href 仅用于判断，不参与翻译。 */
+    function buildContextSignature(text, target, attrName) {
+        const isText = !!(target && target.nodeType === Node.TEXT_NODE);
+        const host = resolveHostElement(target) || null;
+        const sig = {
+            text: text,
+            parent: '',
+            ancestor: '',
+            near: '',
+            attr: attrName || '',
+            path: (window.location && window.location.pathname) || '',
+            pageType: State.pageConfig ? State.pageConfig.currentPageType : '',
+            self: '',
+            attrs: '',
+            section: '',
+            heading: '',
+            tableHead: '',
+            link: '',
+            button: '',
+            form: '',
+            chain: ''
+        };
+        if (!host) return sig;
+
+        const chain = contextChain(host, 5);
+        sig.parent = (host.tagName || '').toLowerCase();
+        sig.self = sig.parent + ' ' + contextAttrs(host, 160);
+        sig.chain = chain.map(n => (n.tagName || '').toLowerCase()).join('>').slice(0, 200);
+        sig.attrs = chain.map(n => contextAttrs(n, 120)).join(' ').slice(0, 360);
+        sig.ancestor = chain.slice(0, 4).map((n, i) => {
+            const parts = [];
+            const testid = contextAttr(n, 'data-testid');
+            const role = contextAttr(n, 'role');
+            const cls = (typeof n.className === 'string') ? n.className.trim().replace(/\s+/g, ' ') : '';
+            if (testid) parts.push('testid=' + testid);
+            if (role) parts.push('role=' + role);
+            if (cls) parts.push(cls);
+            return parts.length ? ((i === 0 ? 'self' : 'up' + i) + ':' + parts.join(' ')) : '';
+        }).filter(Boolean).join(' | ').slice(0, 280);
+
+        const CAP = 320;
+        const nearPieces = [];
+        const pushNear = (node) => {
+            const raw = contextText(node, 0);
+            if (raw && raw.length <= 400 && nearPieces.join(' ').length < CAP) {
+                nearPieces.push(raw.slice(0, 140));
+            }
+        };
+        pushNear(isText ? target : host);
+        const siblingNear = contextSiblingText(isText ? target : host, CAP - nearPieces.join(' ').length);
+        if (siblingNear) nearPieces.push(siblingNear);
+        // 父容器文本常等于目标+兄弟的拼接；重复采集会让两个 We 被误判成星期表头
+        for (const n of chain.slice(0, 4)) {
+            const raw = contextText(n, 0);
+            const acc = nearPieces.join(' ');
+            if (raw && raw.length <= 400 && acc.indexOf(raw) < 0 && acc.length < CAP) {
+                nearPieces.push(raw.slice(0, 140));
+            }
+        }
+        sig.near = nearPieces.filter(Boolean).join(' ').slice(0, CAP);
+
+        const sectionNode = contextFind(host, (n) => {
+            const tag = (n.tagName || '').toLowerCase();
+            return ['main', 'header', 'nav', 'aside', 'footer', 'dialog', 'table',
+                'thead', 'tbody', 'tr', 'form', 'button', 'summary'].indexOf(tag) >= 0
+                || !!contextAttr(n, 'data-testid') || !!contextAttr(n, 'role')
+                || !!contextAttr(n, 'aria-label') || !!contextAttr(n, 'id');
+        }, 6);
+        if (sectionNode) {
+            sig.section = [
+                (sectionNode.tagName || '').toLowerCase(),
+                contextAttr(sectionNode, 'data-testid'),
+                contextAttr(sectionNode, 'role'),
+                contextAttr(sectionNode, 'aria-label'),
+                contextAttr(sectionNode, 'id')
+            ].filter(Boolean).join(' ').slice(0, 220);
+        }
+
+        const headingNode = contextFind(host, (n) => {
+            const tag = (n.tagName || '').toLowerCase();
+            return /^h[1-6]$/.test(tag) || contextAttr(n, 'role') === 'heading';
+        }, 8);
+        if (headingNode) sig.heading = contextText(headingNode, 160);
+        if (!sig.heading) {
+            // 常见布局：标题是内容容器的兄弟节点，不在祖先链上
+            for (const n of chain.slice(0, 5)) {
+                let sib = n.previousSibling;
+                let k = 0;
+                while (sib && k < 6) {
+                    if (sib.nodeType === Node.ELEMENT_NODE) {
+                        const tag = (sib.tagName || '').toLowerCase();
+                        if (/^h[1-6]$/.test(tag) || contextAttr(sib, 'role') === 'heading') {
+                            sig.heading = contextText(sib, 160);
+                            break;
+                        }
+                    }
+                    sib = sib.previousSibling;
+                    k += 1;
+                }
+                if (sig.heading) break;
+            }
+        }
+
+        const table = contextFind(host, (n) => (n.tagName || '').toLowerCase() === 'table', 8);
+        if (table) {
+            const heads = [];
+            try {
+                if (table.querySelectorAll) {
+                    const all = table.querySelectorAll('th');
+                    for (let i = 0; i < all.length && heads.length < 8; i += 1) {
+                        const t = contextText(all[i], 60);
+                        if (t && heads.indexOf(t) < 0) heads.push(t);
+                    }
+                }
+                const row = contextFind(host, (n) => (n.tagName || '').toLowerCase() === 'tr', 4);
+                if (row && row.querySelectorAll) {
+                    const rowHeads = row.querySelectorAll('th');
+                    for (let i = 0; i < rowHeads.length && heads.length < 10; i += 1) {
+                        const t = contextText(rowHeads[i], 60);
+                        if (t && heads.indexOf(t) < 0) heads.push(t);
+                    }
+                }
+            } catch (e) { /* ignore */ }
+            sig.tableHead = heads.join(' | ').slice(0, 240);
+        }
+
+        const linkNode = contextFind(host, (n) => (n.tagName || '').toLowerCase() === 'a', 4);
+        if (linkNode) sig.link = (contextText(linkNode, 120) + ' ' + contextAttrs(linkNode, 120)).trim();
+        const buttonNode = contextFind(host, (n) => {
+            const tag = (n.tagName || '').toLowerCase();
+            return tag === 'button' || tag === 'summary' || contextAttr(n, 'role') === 'button';
+        }, 4);
+        if (buttonNode) sig.button = (contextText(buttonNode, 120) + ' ' + contextAttrs(buttonNode, 120)).trim();
+        const formNode = contextFind(host, (n) => (n.tagName || '').toLowerCase() === 'form', 6);
+        if (formNode) sig.form = (contextText(formNode, 80) + ' ' + contextAttrs(formNode, 160)).trim();
+
+        return sig;
+    }
+    /* 条件字段及权重：精确环境优先于泛化文本，防止宽 near 抢掉强条件。
+     * 正则均来自词条数据，只做安全包装，不生成译文。 */
+    const CONTEXT_FIELD_WEIGHT = {
+        path: 8, pageType: 8, section: 6, heading: 6, tableHead: 6,
+        attrs: 5, self: 5, link: 5, button: 5, form: 5,
+        ancestor: 4, attr: 4, parent: 3, near: 3, chain: 2
+    };
+    const CONTEXT_FIELDS = Object.keys(CONTEXT_FIELD_WEIGHT);
+
+    function contextVariantMatches(v, sig) {
+        const test = (pattern, str) => {
+            if (!pattern) return false;
+            if (!str) return false;
+            try { return new RegExp(pattern, 'i').test(str); }
+            catch (e) { return false; }
+        };
+        for (const field of CONTEXT_FIELDS) {
+            if (v[field] && !test(v[field], sig[field])) return false;
+        }
+        if (Array.isArray(v.require)) {
+            for (const req of v.require) {
+                if (!req || !req.field) continue;
+                const pattern = req.regex || req.pattern;
+                if (!pattern) continue;
+                const hit = test(pattern, sig[req.field]);
+                if (req.not ? hit : !hit) return false;
+            }
+        }
+        if (Array.isArray(v.exclude)) {
+            for (const ex of v.exclude) {
+                if (!ex || !ex.field) continue;
+                const pattern = ex.regex || ex.pattern;
+                if (!pattern) continue;
+                if (test(pattern, sig[ex.field])) return false;
+            }
+        }
+        return true;
+    }
+
+    function contextVariantWeight(v) {
+        let w = 0;
+        for (const field of CONTEXT_FIELDS) if (v[field]) w += CONTEXT_FIELD_WEIGHT[field];
+        if (Array.isArray(v.require)) w += v.require.length * 6;
+        if (Array.isArray(v.exclude)) w += v.exclude.length * 4;
+        return w;
+    }
+
+    /* 按词条选译法：返回译文字符串或 null。
+     * 条件强度高的 variant 优先；无条件 variant 是通顺默认，永远兜底。 */
+    function pickContextTranslation(text, sig) {
+        const entry = GH_CONTEXT_TERMS[text];
+        if (!entry || !Array.isArray(entry.variants)) return null;
+        let fallback = null;
+        let best = null;
+        let bestWeight = -1;
+        for (const v of entry.variants) {
+            if (!v || typeof v.value !== 'string') continue;
+            const weight = contextVariantWeight(v);
+            if (weight === 0) {
+                if (fallback === null) fallback = v.value;
+                continue;
+            }
+            // 同权重保持词条原顺序，避免数据微调导致随机翻转
+            if (weight <= bestWeight) continue;
+            if (contextVariantMatches(v, sig)) {
+                best = v.value;
+                bestWeight = weight;
+            }
+        }
+        return best !== null ? best : fallback;
+    }
+/* ===== 语境识别模块 END ===== */
     /* =========================== 全局配置常量 =========================== */
     const CONFIG = {
         LANG: 'zh-CN', // 默认语言
@@ -242,16 +1199,94 @@
         // 避免误伤代码或数学说明里夹在字母/数字之间的 ** 幂等运算符
         [/([\u201c\u201d\u3001\u3002\uff0c\uff1b\uff1a\uff08\uff09\u4e00-\u9fff])\*{2,}[ \t]*/g, '$1'],
         [/\*{2,}(?=[\u201c\u201d\u3001\u3002\uff0c\uff1b\uff1a\uff08\uff09\u4e00-\u9fff])/g, ''],
+        // 通称“你”与“账户”用字：法律文本（site-policy）保留原文措辞，其余页面统一。
+        ...(!/^\/[a-z-]+\/site-policy\//i.test(location.pathname) ? [[/您/g, '你'], [/帐户/g, '账户']] : []),
     ];
 
+    /* Docs 持续治理：精确值替换表（原文 → 译文，逐条 AI 判定）。
+     * 这是与 20000+ 词库同机制的“变量值替换”：键是出现的原文，值是项目译文，
+     * 整句精确命中即换，绝不做子串模糊替换。React 水合重渲染会把译文写回，
+     * 所以固定文案必须在观察器里反复补。
+     * 表一：英文界面文案（Docs 英文页与 aria-label/title 属性）。
+     * 表二：GitHub 官方中文机翻 → 项目译文（Docs 中文页；词库键是英文，无法命中这些中文）。
+     * 正则 ZH_GLOBAL_REPLACEMENTS 只兜底无法精确列举的通用规则（您→你、星号等）。 */
+    const DOCS_UI_TEXT = {
+        'Skip to content': '跳到正文',
+        'Docs home': '文档首页',
+        'Github Home': 'GitHub 首页',
+        'GitHub Docs': 'GitHub 文档',
+        'Enterprise Cloud': '企业云',
+        'Close': '关闭',
+        'Select language: current language is Simplified Chinese': '选择语言：当前语言为简体中文',
+        'Configure Copilot': '配置 Copilot',
+        'Learn about Copilot': '了解 Copilot',
+        'Previous articles': '上一篇文章',
+        'Next articles': '下一篇文章',
+        'Select API Version': '选择 API 版本',
+        'API Version': 'API 版本',
+        'Enterprise administrators': '企业管理员',
+        'Authentication': '身份验证',
+        'Projects': '项目',
+        'Issues': '议题',
+        'Troubleshooting verification': '验证问题排查',
+        'Connect to GitHub using SSH': '使用 SSH 连接到 GitHub',
+        'More items': '更多项目',
+        // 官方中文机翻 → 项目译文（值取自词库对应英文键的 AI 判定译法）
+        '登记': '注册',
+        '了解GitHub': '了解 GitHub',
+        '了解GitHub Actions': '了解 GitHub Actions',
+        '存档帐户和公共存储库': '归档账号与公开仓库',
+        '在 GitHub 上写入': '在 GitHub 上撰写',
+        '开始你的旅程': '开启你的旅程',
+        'Git 基本知识': 'Git 基础',
+        '可访问性': '无障碍',
+        // 30 页实测补充：Docs 中英混排缺空格、官方机翻用词不一致
+        'GitHub Actions快速入门': 'GitHub Actions 快速入门',
+        '使用 SSH 连接到GitHub': '使用 SSH 连接到 GitHub',
+        '验证疑难解答': '验证问题排查',
+        '被排除在 GitHub Copilot code review 的文件': '被排除在 GitHub Copilot 代码审查的文件',
+        '在 HTTPS 端口使用 SSH': '使用 SSH 通过 HTTPS 端口连接',
+        '找回 SSH 密钥密码': '恢复 SSH 密钥密码',
+        '权限被拒绝 (公钥)': '错误：权限被拒绝（公钥）',
+        'Code Security': '代码安全',
+        'Play animation': '播放动画',
+        'Got it': '知道了',
+        'Get the latest developer and open source news': '获取最新的开发者和开源资讯'
+    };
+    const DOCS_UI_REGEX = [
+        [/^API Version: ([\d-]+) \(latest\)$/, 'API 版本：$1（最新）'],
+        // 仓库/主题页侧栏计数：延迟渲染节点错过一次性遍历，由持续治理补翻
+        [/^([\d,.]+[kKmM]?) forks$/, '$1 个派生'],
+        [/^([\d,.]+[kKmM]?) stars$/, '$1 个星标'],
+        [/^([\d,.]+[kKmM]?) followers$/, '$1 位关注者']
+    ];
+
+    /** 返回整句治理译文；不是固定文案就返回 null。 */
+    function governUiText(text) {
+        if (typeof text !== 'string') return null;
+        const t = text.trim();
+        if (!t) return null;
+        const fixed = DOCS_UI_TEXT[t];
+        if (fixed) return text.replace(t, fixed);
+        for (const [pattern, replacement] of DOCS_UI_REGEX) {
+            const out = t.replace(pattern, replacement);
+            if (out !== t) return text.replace(t, out);
+        }
+        return null;
+    }
+
     /** 快速判断一段中文是否可能需要质量问题治理，避免全页无谓扫描。 */
-    const ZH_SANITIZE_HINT = /存储库|受理人|分派人|筛选和搜索议题以及|选择计划|搜索或询问|若要查找有关|与存储库相关的问题|问题(?:和|或|列表|页|字段|状态|类型|标签|仪表板|筛选器|搜索|模板|编号)|创建问题|添加子问题|分配问题|筛选问题|管理问题|使用问题|关于问题|为问题|编辑问题|浏览子问题|固定问题|转移问题|关闭问题|克隆问题|转换草稿问题|活动问题|已关闭的问题|打开问题|状态问题|的问题的|的问题|按问题被关闭|和 PR|审阅中|过滤议题|过滤拉取请求|& PR|其他阅读材料|审阅者|单击|\*{2,}|“Issues”|“Pull requests”/;
+    const ZH_SANITIZE_HINT = /您|帐户|存储库|受理人|分派人|筛选和搜索议题以及|选择计划|搜索或询问|若要查找有关|与存储库相关的问题|问题(?:和|或|列表|页|字段|状态|类型|标签|仪表板|筛选器|搜索|模板|编号)|创建问题|添加子问题|分配问题|筛选问题|管理问题|使用问题|关于问题|为问题|编辑问题|浏览子问题|固定问题|转移问题|关闭问题|克隆问题|转换草稿问题|活动问题|已关闭的问题|打开问题|状态问题|的问题的|的问题|按问题被关闭|和 PR|审阅中|过滤议题|过滤拉取请求|& PR|其他阅读材料|审阅者|单击|\*{2,}|“Issues”|“Pull requests”/;
     function needsTextSanitize(text) {
-        return typeof text === 'string' && /[\u3400-\u9fff]/.test(text) && ZH_SANITIZE_HINT.test(text);
+        if (typeof text !== 'string') return false;
+        if (governUiText(text) !== null) return true;
+        return /[\u3400-\u9fff]/.test(text) && ZH_SANITIZE_HINT.test(text);
     }
 
     function sanitizePageText(text) {
         if (typeof text !== 'string' || !text) return text;
+        const governed = governUiText(text);
+        if (governed !== null) return governed;
         if (!/[\u3400-\u9fff]/.test(text)) return text;
         let out = text;
         for (const [pattern, replacement] of ZH_GLOBAL_REPLACEMENTS) {
@@ -279,6 +1314,9 @@
         if (/^[0-9a-f]{7,40}$/i.test(s)) return true; // 提交 SHA
         if (/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.*-]+(?:\/[A-Za-z0-9_.*-]+)*$/.test(s)) return true; // owner/repo/path
         if (/^[A-Za-z0-9_.-]+\.(?:js|jsx|mjs|cjs|ts|tsx|json|md|markdown|yml|yaml|html?|css|scss|less|txt|csv|xml|toml|ini|lock|png|jpe?g|gif|svg|webp|ico|pdf|zip|gz|tar|sh|bash|ps1|bat|cmd|go|rs|java|kt|rb|php|c|cc|cpp|h|hpp|cs|swift|sql|vue|svelte|py|ipynb|log|env|gitignore|dockerfile)$/i.test(s)) return true; // 文件名
+        if (/^--?[A-Za-z0-9][A-Za-z0-9._-]*$/.test(s)) return true; // --paginate、-v 等 flag
+        if (/^[a-z][a-z0-9]*(?:-[a-z0-9]+)+$/.test(s)) return true; // ssh-key、gh-pages 等命令/分支 token
+        if (/^[A-Za-z_][\w.-]*:[A-Za-z_][\w.-]*$/.test(s)) return true; // key:value 格式
         // 数字紧挨 y/h/d/w/m 的短标识：3d、2y、v2h、5y3m、3d-editor
         if (/^\d+[yhdwm](?:[._-][A-Za-z0-9]+)*$/i.test(s)) return true;
         if (/^[A-Za-z][A-Za-z0-9]*\d+[yhdwm](?:[._-][A-Za-z0-9]+)*$/i.test(s)) return true;
@@ -286,33 +1324,57 @@
     }
 
     /**
-     * Fork: GitHub Docs 非中文语言页自动切到官方简体中文，
-     * 之后仍由本插件继续把官方中文页里残留的英文界面文案翻完。
+     * 命令行正文整体跳过翻译：命令、子命令、flag、路径都不能被裸词库键或宽泛正则命中。
+     * 是否翻译必须看环境，不能按字符串机械替换。
      */
-    function ensureChineseLocale() {
-        if (location.hostname !== 'docs.github.com') return;
-        if (!GM_getValue('auto_zh_docs', true)) return;
-        const seg = location.pathname.split('/')[1];
-        const known = ['en', 'es', 'fr', 'ja', 'ko', 'pt', 'ru', 'de', 'zh', 'cn'];
-        if (!known.includes(seg) || seg === 'zh') return;
-        // 防循环：同一路径本会话只自动跳一次，用户手动切回原文后不再强制
-        try {
-            if (sessionStorage.getItem('ghc-docs-locale-redirected') === location.pathname) return;
-            sessionStorage.setItem('ghc-docs-locale-redirected', location.pathname);
-        } catch (e) { /* 隐私模式下忽略 */ }
-        const target = location.pathname.replace(/^\/[a-z]{2}(?:-[A-Za-z]{2})?(?=\/)/, '/zh') + location.search + location.hash;
-        location.replace(target);
+    const CLI_COMMAND_TOKENS = new Set([
+        'gh', 'git', 'npm', 'npx', 'yarn', 'pnpm', 'pip', 'pip3', 'pipenv', 'poetry',
+        'python', 'python3', 'node', 'deno', 'bun', 'cargo', 'rustc', 'go',
+        'docker', 'kubectl', 'helm', 'terraform', 'ansible', 'ansible-playbook',
+        'ssh', 'ssh-keygen', 'scp', 'rsync', 'openssl', 'jq', 'yq',
+        'psql', 'mysql', 'sqlite3', 'redis-cli', 'mongo', 'mongosh',
+        'aws', 'gcloud', 'az', 'vercel', 'netlify', 'heroku',
+        'make', 'cmake', 'gradle', 'mvn', 'brew', 'apt', 'apt-get', 'yum', 'dnf', 'pacman',
+        'systemctl', 'journalctl', 'tar', 'unzip', 'zip', 'gzip',
+        'chmod', 'chown', 'chgrp', 'sudo'
+    ]);
+
+    function looksLikeCommandText(text) {
+        if (typeof text !== 'string') return false;
+        const s = text.trim();
+        if (!s) return false;
+        // 带 shell 提示符的一律是命令正文
+        if (/^(?:\$+|>)\s+/.test(s)) return true;
+        const m = /^(?:sudo\s+)?([a-z][a-z0-9_-]*)\b/.exec(s);
+        if (!m) return false;
+        const cmd = m[1];
+        if (CLI_COMMAND_TOKENS.has(cmd)) return true;
+        // 含义容易被 UI 文案复用的词，只有带 flag、路径或赋值时才当命令
+        if (/^(?:run|open|set|echo|find|cat|ls|cd|rm|cp|mv|touch|export|test|source|call|start)\b/.test(cmd) &&
+            /(?:\s--?[A-Za-z0-9]|[\/=]|\/)/.test(s)) return true;
+        return false;
+    }
+
+    /**
+     * Docs 语言策略：不强制跳转。中英文文档一律就地由插件译文呈现。
+     * GitHub 会按账号语言偏好把 /en/ 重定向到 /zh/，强行跳转无法稳定生效，
+     * 因此改为对当前页面（含官方中文机翻）持续重译，官方机翻不保留。
+     * 保留函数体只为兼容旧调用点，默认不执行任何跳转。
+     */
+    function ensureEnglishDocsSource() {
+        return;
     }
 
     /* =========================== 状态管理器 =========================== */
     const State = {
         // 功能开关
         featureSet: {
+            ghcn_master: GM_getValue("ghcn_master", true),
             enable_RegExp: GM_getValue("enable_RegExp", true),
             enable_transDesc: GM_getValue("enable_transDesc", true),
             enable_missedTerms: GM_getValue("enable_missedTerms", false),
             enable_onurlchange: false,
-            auto_zh_docs: GM_getValue("auto_zh_docs", true),
+            docs_force_en: GM_getValue("docs_force_en", true),
         },
 
         // 当前运行时状态
@@ -369,19 +1431,23 @@
      */
     function isDocsHydrated() {
         if (location.hostname !== 'docs.github.com') return true;
-        const root = document.getElementById('__next');
-        if (!root || !Object.keys(root).some(k => k.indexOf('__reactContainer$') === 0)) return false;
-        const probe = document.querySelector('h1') || document.querySelector('main');
-        return !!probe && Object.keys(probe).some(k => k.indexOf('__reactFiber$') === 0);
+        // 新版 Docs 的 React 内部属性名随版本变化（__reactContainer$ / __reactFiber$
+        // 不保证存在），强依赖这些私有属性会让检测永远失败、翻译迟迟不启动。
+        // 页面主体（main/h1/#__next）已渲染即可启动；setupTextSanitizer 的持续
+        // Observer 会在 React 写回后反复补译文，保证最终一致。
+        const probe = document.querySelector('main') || document.querySelector('h1')
+            || document.getElementById('__next');
+        return !!probe;
     }
 
-    /** 等 Docs 水合完成；超时兜底，避免极端情况下永远不启动翻译。 */
+    /** 等 Docs 主体渲染完成；短兜底，避免极端情况下永远不启动翻译。 */
     function whenDocsReady(callback) {
+        if (location.hostname !== 'docs.github.com') { callback(); return; }
         if (isDocsHydrated()) { callback(); return; }
         let attempts = 0;
         const timer = setInterval(() => {
             attempts += 1;
-            if (isDocsHydrated() || attempts >= 150) {
+            if (isDocsHydrated() || attempts >= 30) { // 3 秒兜底，原 15 秒后端标签页节流会放大到分钟级
                 clearInterval(timer);
                 callback();
             }
@@ -400,14 +1466,20 @@
     }
 
     function init() {
-        ensureChineseLocale(); // 尽早把非中文 Docs 页切到 /zh/，避免先渲染英文再跳
+        ensureEnglishDocsSource(); // 不强制跳，Docs 中英文页就地重译、不留官方机翻
         checkI18NLoaded();
         setupPopupFeatureListener(); // 纯消息监听，先挂上，popup 不会显示“正在加载”
-        if (location.hostname === 'docs.github.com') {
-            whenDocsReady(startDomWork);
-        } else {
-            startDomWork();
+        setupMasterMenu(); // 总开关菜单独立于汉化流程注册，关闭后仍能重新开启
+        // 总开关关闭：不启动任何 DOM 写入，页面保持站点原文。
+        // 开关的每次切换都由监听器触发 reload，所以下次载入会读到最新值。
+        if (!State.featureSet.ghcn_master) {
+            console.log('[GitHub 中文化增强版] 总开关已关闭，本页不汉化');
+            return;
         }
+        // Docs 与主站共用启动路径：setupTextSanitizer 自带持续扫描 + MutationObserver，
+        // React 水合写回后会被反复补齐。原先的 whenDocsReady 依赖私有 fiber 属性，
+        // 在改版 Docs 上检测失效、把启动推迟到超时兜底，导致译文迟迟不出现。
+        startDomWork();
     }
 
     /**
@@ -429,6 +1501,59 @@
                 const cleaned = sanitizePageText(node.nodeValue);
                 if (cleaned !== node.nodeValue) node.nodeValue = cleaned;
             }
+            cleanCountText(root);
+        };
+
+        // 计数文案（N forks / N stars / N followers）常被 React 拆成「数字」与「单位」
+        // 两个文本节点，逐个查正则都命不中；带 href 的计数链接还可能走标识符保护被跳过。
+        // 这里按元素把文本节点合并后精确治理，命中即写回单一文本节点，不依赖单节点结构。
+        const COUNT_TEXT = /^([\d,.]+[kKmM]?) (forks|stars|followers)$/;
+        const cleanCountText = (root) => {
+            if (!root || typeof root.querySelectorAll !== 'function') return 0;
+            let handled = 0;
+            const elements = [root, ...root.querySelectorAll('a,span')];
+            for (const el of elements) {
+                const texts = [];
+                const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+                let t;
+                while ((t = walker.nextNode())) {
+                    let p = t.parentElement;
+                    let inSvg = false;
+                    while (p && p !== el) {
+                        if (p.tagName && p.tagName.toLowerCase() === 'svg') { inSvg = true; break; }
+                        p = p.parentElement;
+                    }
+                    if (!inSvg && t.nodeValue && t.nodeValue.trim()) texts.push(t);
+                }
+                if (!texts.length) continue;
+                const full = texts.map(n => n.nodeValue).join('').replace(/\s+/g, ' ').trim();
+                if (!COUNT_TEXT.test(full)) continue;
+                const governed = governUiText(full);
+                if (!governed || governed === full) continue;
+                texts[0].nodeValue = governed;
+                for (let i = 1; i < texts.length; i += 1) texts[i].nodeValue = '';
+                handled += 1;
+            }
+            return handled;
+        };
+
+        // Docs 的 Close / Select language 等文案常写在属性里，React 重渲染同样会写回。
+        const GOVERN_ATTRS = ['aria-label', 'title', 'alt', 'placeholder'];
+        const cleanAttrs = (root) => {
+            if (!root || typeof root.querySelectorAll !== 'function') return 0;
+            if (location.hostname !== 'docs.github.com') return 0;
+            let count = 0;
+            const nodes = [root, ...root.querySelectorAll('[aria-label],[title],[alt],[placeholder]')];
+            for (const el of nodes) {
+                if (!el.getAttribute) continue;
+                for (const name of GOVERN_ATTRS) {
+                    const value = el.getAttribute(name);
+                    if (!value || !needsClean(value)) continue;
+                    const cleaned = sanitizePageText(value);
+                    if (cleaned !== value) { el.setAttribute(name, cleaned); count += 1; }
+                }
+            }
+            return count;
         };
 
         const scanBody = () => {
@@ -443,7 +1568,7 @@
                 const cleaned = sanitizePageText(node.nodeValue);
                 if (cleaned !== node.nodeValue) node.nodeValue = cleaned;
             }
-            return count;
+            return count + cleanCountText(document.body) + cleanAttrs(document.body);
         };
         // 持续扫描到稳定：React 水合可能远晚于 load，固定延时兜不住。
         // 连续若干轮没有新残留即停止，上限 40 秒，避免常驻开销。
@@ -461,6 +1586,13 @@
             for (const m of muts) {
                 if (m.type === 'characterData') {
                     if (needsClean(m.target.nodeValue)) cleanTree(m.target.parentElement);
+                } else if (m.type === 'attributes') {
+                    const el = m.target;
+                    const value = el.getAttribute && el.getAttribute(m.attributeName);
+                    if (value && needsClean(value)) {
+                        const cleaned = sanitizePageText(value);
+                        if (cleaned !== value) el.setAttribute(m.attributeName, cleaned);
+                    }
                 } else {
                     for (const n of m.addedNodes) {
                         if (n.nodeType === Node.TEXT_NODE) {
@@ -474,7 +1606,13 @@
         });
         const attach = () => {
             if (!document.body) return false;
-            observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+            observer.observe(document.body, {
+                childList: true,
+                subtree: true,
+                characterData: true,
+                attributes: true,
+                attributeFilter: GOVERN_ATTRS
+            });
             return true;
         };
         if (!attach()) {
@@ -1081,14 +2219,16 @@
         const pickSelectors = key => [...(conf[key]['*'] || []), ...(conf[key][pageType] || [])];
 
         const regexpRules = [ // 合并公共和页面特定的正则规则
-            // Fork: docs 自带简中机翻术语不统一，先在文档页统一为内地译法
+            // Fork: docs 自带简中机翻术语不统一，先在文档页统一为内地译法。
+            // 六.2：fork 三条由全局替换收窄为 GitHub fork 固定搭配，避免误伤
+            // 进程 fork、区块链硬分叉、餐具「叉子」等语境。
             ...(pageType === 'docs' ? [
                 [/存储库/g, '仓库'],
-                [/复刻/g, '派生'],
-                [/叉子/g, '派生'],
-                [/分叉/g, '派生'],
+                [/复刻(?=(?:此|该|一个|你的|自己的|现有的)?(?:仓库|分支|拉取请求|项目))/g, '派生'],
+                [/叉子(?=(?:此|该|一个|你的|自己的|现有的)?(?:仓库|分支|拉取请求|项目))/g, '派生'],
+                [/分叉(?=(?:此|该|一个|你的|自己的|现有的)?(?:仓库|分支|拉取请求|项目))/g, '派生'],
                 [/单击/g, '点击'],
-                [/您/g, '你'],
+                ...(!/^\/[a-z-]+\/site-policy\//i.test(location.pathname) ? [[/您/g, '你']] : []),
                 [/自述文件/g, 'README'],
             ] : []),
             ...(pageDict.regexp || []),
@@ -1106,7 +2246,12 @@
             [/^Last used within the last (\d+) months$/, '最近 $1 个月内使用过'],
             [/^(.+?) will no longer be able to access your GitHub account\. You cannot undo this action\.$/, '$1 将无法再访问你的 GitHub 账户。此操作无法撤销。'],
             // Fork: 悬停标签（title/tooltip）里的动态文案
+            [/^View (.+)'s full-sized avatar$/, '查看$1的大尺寸头像'],
+            [/^GitHub profile of (.+)$/, '$1 的 GitHub 个人资料'],
+            [/^View details for (.+), (.+)$/, '查看$1（$2）的详细信息'],
+            [/^(.+)'s avatar$/, '$1 的头像'],
             [/^Permalink: (v?[\d.]+) \((\d{4}-\d{2}-\d{2})\)$/, '永久链接：$1（$2）'],
+            [/^Permalink: (.+)$/, '永久链接：$1'],
             [/^(\d+) users starred this repository$/, '$1 位用户为这个仓库加了星标'],
             [/^Star this repository \((\d+)\)$/, '为这个仓库加星标（$1）'],
             [/^Starred, click to unstar this repository \((\d+)\)$/, '已加星标，点击取消（$1）'],
@@ -1123,23 +2268,64 @@
             [/^GitHub Actions$/, 'GitHub Actions'],
             [/^Search (.+) for$/, '在 $1 中搜索'],
             [/^Search Owner (.+) for$/, '在所有者 $1 中搜索'],
-            [/^(\d+) items$/, '$1 项'],
+            [/^([\d,.]+[kKmM]?) items$/, '$1 项'],
             [/^items$/, '项'],
+            // 赞助页演示文案：金额是变量，只翻结构
+            [/^\$([\d,]+) a month$/, '每月 $1 美元'],
+            [/^Become a sponsor to (.+)$/, '成为 $1 的赞助者'],
             // Fork: 全站清查补充的通用句型（文档步骤、分页、计数、帮助中心）
             [/^Go to tab (\d+)$/, '转到标签页 $1'],
             [/^Step (\d+):?\s*(.*)$/, '第 $1 步：$2'],
             [/^Part (\d+):\s*(.*)$/, '第 $1 部分：$2'],
             [/^Page (\d+)(\.\.\.)?$/, '第 $1 页$2'],
             [/^Showing ([\d,]+)-([\d,]+) of ([\d,]+)$/, '显示第 $1–$2 项，共 $3 项'],
-            [/^([\d,]+) forks$/, '$1 个派生'],
-            [/^([\d,]+) comments$/, '$1 条评论'],
-            [/^([\d,]+) stars$/, '$1 个星标'],
+            [/^([\d,.]+[kKmM]?) forks$/, '$1 个派生'],
+            [/^([\d,.]+[kKmM]?) comments$/, '$1 条评论'],
+            [/^([\d,.]+[kKmM]?) stars$/, '$1 个星标'],
             [/^(\d+,?\d*) Commits$/, '$1 次提交'],
             [/^(\d+) checks passed$/, '$1 项检查通过'],
-            [/^(\d+) participants$/, '$1 位参与者'],
-            [/^(\d+) Articles$/, '$1 篇文章'],
+            [/^(\d+) check was pending$/, '$1 项检查待处理'],
+            [/^(\d+) reactions?$/, '$1 个表情回应'],
+            [/^Topic: (.+)$/, '话题：$1'],
+            [/^([\d,.]+[kKmM]?) participants$/, '$1 位参与者'],
+            // 讨论区角色标签：人名是变量不进词库，只翻括号里的固定角色词
+            [/^(.*?) ?\(author\)$/, '$1（作者）'],
+            [/^(.*?) ?\(participant\)$/, '$1（参与者）'],
+            [/^(.*?) ?\(collaborator\)$/, '$1（协作者）'],
+            [/^(.*?) ?\(owner\)$/, '$1（所有者）'],
+            [/^(.*?) ?\(member\)$/, '$1（成员）'],
+            [/^([\d,.]+[kKmM]?) Articles$/, '$1 篇文章'],
+            // 人名混合体：固定结构靠正则接住，人名部分保留原文（第八节）
+            [/^Posts by (.+)$/, '$1 发布的文章'],
+            // 文件内容创建者提示：文件名/人名/时间是变量，只翻固定结构
+            [/^(.+) content, created by (.+) on (.+)$/, '$1 内容，由 $2 于 $3 创建'],
             [/^Expand file up from line (\d+)$/, '从第 $1 行向上展开文件'],
-            [/^Lines changed: ([\d,]+) additions? & ([\d,]+) deletions?$/, '改动行数：新增 $1 行，删除 $2 行']
+            [/^Expand file down from line (\d+)$/, '从第 $1 行向下展开文件'],
+            [/^Expand file from line (\d+) to line (\d+)$/, '展开文件第 $1 行到第 $2 行'],
+            [/^Diff for: (.+)$/, '差异文件：$1'],
+            [/^Expand all lines: (.+)$/, '展开全部行：$1'],
+            [/^branch (\d+) times, most recently from (.+)$/, '从 $2 派生了 $1 次分支，最近一次来自'],
+            [/^Lines changed: ([\d,]+) additions? & ([\d,]+) deletions?$/, '改动行数：新增 $1 行，删除 $2 行'],
+            // BFS 逐个甄别：GitHub 固定句式的变量混合体，只翻结构、变量保留原文（第八节）
+            [/^(\d+) comments?: (.+)$/, '$1 条评论：$2'],
+            [/^(\d+) pull requests in (.+)$/, '$2 中有 $1 个拉取请求'],
+            [/^(\d+) stars in (.+)$/, '$2 中有 $1 个星标'],
+            [/^Here are ([\d,]+) public repositories matching this topic\.\.\.$/, '以下是与该话题匹配的 $1 个公开仓库……'],
+            [/^This user is the owner of the (.+) repository\.$/, '此用户是 $1 仓库的所有者。'],
+            [/^commits by (.+)$/, '提交者：$1'],
+            [/^thumbs up \((\d+)\): (.+)$/, '👍（$1）：$2'],
+            [/^Upvote: (\d+)$/, '赞同：$1'],
+            // 第五轮 BFS 逐个甄别：trending / topics / 讨论区固定句式
+            [/^It looks like we don[’']t have any trending repositories for your choices\.$/, '看起来没有符合你所选条件的热门仓库。'],
+            [/^It looks like we don[’']t have any trending repositories for (.+)\.$/, '看起来没有与 $1 匹配的热门仓库。'],
+            [/^Clear language$/, '清除语言筛选'],
+            [/^(\d+) issues in (.+)$/, '$2 中有 $1 个议题'],
+            [/^(\d+) forks in (.+)$/, '$2 中有 $1 个派生'],
+            [/^([\d,.]+[kKmM]?) followers$/, '$1 位关注者'],
+            [/^(\d+) of (\d+) checks passed$/, '$2 项检查中有 $1 项通过'],
+            [/^Read story: (.+)$/, '阅读故事：$1'],
+            [/^This user has previously committed to the (.+) repository\.$/, '此用户此前曾向 $1 仓库提交过代码。'],
+            [/^(.+)'s past year of commit activity$/, '$1 过去一年的提交活动']
         ];
         return {
             currentPageType: pageType, // 当前页面类型
@@ -1188,7 +2374,7 @@
         'search', 'trending', 'showcases', 'new', 'import', 'settings', 'installations',
         'marketplace', 'apps', 'account', 'projects', 'redeem', 'discussions', 'collections',
         'sponsors', 'sponsoring', 'github-copilot', 'codespaces', 'developer', 'features',
-        'security', 'sitemap', 'education', 'mcp', 'users',
+        'security', 'pricing', 'sitemap', 'education', 'mcp', 'users',
     ]);
 
     /**
@@ -1307,20 +2493,25 @@
             }
         }
 
-        // 验证页面类型是否有效
+        // 验证页面类型是否有效。
+        // 没有专用词典是正常情况：updatePageConfig 会回退 public，公共界面文案照常翻译。
+        // 这类路径（pricing / security / 404 / 新上线的营销页）不该刷 console.warn，
+        // 否则用户每次访问都以为插件坏了；只在开发模式下留一条调试记录。
         if (pageType === false || (pageType !== 'docs' && !I18N[CONFIG.LANG]?.[pageType])) {
-            const reason = pageType === false
-                ? '路径未匹配任何页面规则'
-                : `词库中缺少 "${pageType}" 的翻译`;
-            console.warn('[i18n] %s', reason, {
-                url: window.location.href,
-                hostname,
-                pathname,
-                site,
-                pageType,
-                isLogin,
-                metaLocation
-            });
+            if (CONFIG.DEV) {
+                const reason = pageType === false
+                    ? '路径未匹配任何页面规则，回退公共词典'
+                    : `词库中缺少 "${pageType}" 的专用词典，回退公共词典`;
+                console.debug('[i18n] %s', reason, {
+                    url: window.location.href,
+                    hostname,
+                    pathname,
+                    site,
+                    pageType,
+                    isLogin,
+                    metaLocation
+                });
+            }
             return false;
         }
 
@@ -1521,6 +2712,7 @@
     function isIdentifierNode(node) {
         const text = node && node.nodeValue;
         if (looksLikeIdentifierText(text)) return true;
+        if (looksLikeCommandText(text)) return true;
         const el = node && node.parentElement;
         if (!el) return false;
         if (isCodeLikeNode(node)) return true;
@@ -1636,7 +2828,7 @@
         if (!raw || !/[A-Za-z]{2}/.test(raw)) return false;
         // 先按整段查词库：词库里的隐私声明/政策正文是按整段落存的句子级长 key，
         // 整段命中率最高，且能一次替换整段，避免切句后碎片对不上词条。
-        const whole = transText(raw);
+        const whole = transText(raw, node);
         if (whole) { node.nodeValue = whole; return true; }
         // 整段未命中再按句末标点切分逐句翻译，覆盖词库按短句存的场景。
         const parts = raw.split(/((?<=[.!?。！？])\s+)/);
@@ -1644,7 +2836,7 @@
         let changed = false;
         const rebuilt = parts.map(part => {
             if (!/[A-Za-z]{2}/.test(part)) return part; // 纯分隔符/中文原样
-            const t = transText(part);
+            const t = transText(part, node);
             if (t) { changed = true; return t; }
             return part;
         });
@@ -1746,7 +2938,7 @@
                 if (!v) continue;
                 // Markdown 正文里的图片 alt 是仓库作者内容，不翻译
                 if (a === 'alt' && isMarkdownImage(node)) continue;
-                let r = transText(v);
+                let r = transText(v, node);
                 // 图片标签（alt）里的徽章式短文案词库无精确词条，用公式化翻译器兜底
                 if (!r && a === 'alt') r = translateImageLabel(v);
                 if (r) node.setAttribute(a, r);
@@ -1839,7 +3031,7 @@
         // Docs 官方机翻也会写进 title / placeholder / aria-label / alt。
         // 先做中文质量治理，再查英文词库；治理本身命中时也要写回。
         const sanitized = sanitizePageText(text);
-        const result = transText(sanitized);
+        const result = transText(sanitized, target, attrName);
         if (result) {
             target[attrName] = result;
         } else if (sanitized !== text) {
@@ -1877,7 +3069,7 @@
      * @param {string} text - 要翻译的文本
      * @returns {string|boolean} 翻译后的文本或 false
      */
-    function transText(text) {
+    function transText(text, target, attrName) {
         // 跳过不需要翻译的文本：不含英文字母和 , . 的文本一律不查词库
         //（空文本、纯数字、纯中文都落在这里；有英文的文本才可能命中词条或正则）
         if (!/[a-zA-Z,.]/.test(text) && State.pageConfig?.currentPageType !== 'docs') {
@@ -1889,7 +3081,8 @@
         const cleanedText = trimmedText.replace(/\s+/g, ' ');
 
         // 获取翻译
-        const result = fetchTransResult(cleanedText);
+        const contextSig = buildContextSignature(cleanedText, target, attrName);
+        const result = fetchTransResult(cleanedText, contextSig);
         if (result && result !== cleanedText) {
             return text.replace(trimmedText, result);
         }
@@ -1968,10 +3161,25 @@
      * @param {string} text - 要翻译的文本
      * @returns {string|boolean} 翻译结果或 false
      */
-    function fetchTransResult(text) {
+    function fetchTransResult(text, contextSig) {
         if (!State.pageConfig) return false;
+        // 命令、文档内部、代码正文是硬性不翻译范围，优先于词库整句命中：
+        // 即使词库里存在同形键，命令行正文也不能被翻译。
+        if (looksLikeCommandText(text)) return false;
 
         const pageConfig = State.pageConfig;
+
+        // 语境整句：同一原文按 DOM 环境选译法，优先于裸词库整句命中。
+        // 有语境词条的 text 一律绕开 text->译文 缓存：同一 text 在不同环境译法不同，
+        // 缓存会让第一次的译法污染后续所有语境。
+        if (contextSig && GH_CONTEXT_TERMS[text]) {
+            const contextual = pickContextTranslation(text, contextSig);
+            if (contextual !== null) {
+                MissedTermsManager.cleanup(text, pageConfig.currentPath);
+                return contextual;
+            }
+        }
+
         // 未命中词条记录依赖「每次查询都记账」，开启时绕开缓存以保证行为不变（仅开发者模式）。
         const cache = State.featureSet.enable_missedTerms ? null : pageConfig.transCache;
         if (cache) {
@@ -1981,7 +3189,7 @@
 
         let result = false;
 
-        // 静态词典查找
+        // 匹配顺序：整句精确匹配词库优先；整句没命中，才继续向下走正则兜底。
         const staticResult = pageConfig.staticDict[text];
         if (typeof staticResult === 'string') {
             result = staticResult;
@@ -2377,8 +3585,8 @@
                 }
             },
             {
-                label: "Docs 自动切中文",
-                key: "auto_zh_docs",
+                label: "Docs 官方机翻重译",
+                key: "docs_force_en",
                 callback: () => {}
             }
         ];
@@ -2391,9 +3599,28 @@
     }
 
     /**
+     * 总开关菜单：独立于 startDomWork 注册，总开关关闭时也能在油猴菜单里重新打开。
+     * 切换会 reload 页面——关闭时恢复站点原文，开启时重新注入译文。
+     */
+    function setupMasterMenu() {
+        let menuId;
+        const label = () => `汉化总开关：${State.featureSet.ghcn_master ? '开' : '关'}`;
+        const toggle = () => {
+            const next = !State.featureSet.ghcn_master;
+            GM_setValue('ghcn_master', next);
+            State.featureSet.ghcn_master = next;
+            GM_notification(`汉化已${next ? '开启' : '关闭'}，即将刷新页面`);
+            GM_unregisterMenuCommand(menuId);
+            menuId = GM_registerMenuCommand(label(), toggle);
+            setTimeout(() => location.reload(), 60);
+        };
+        menuId = GM_registerMenuCommand(label(), toggle);
+    }
+
+    /**
      * 弹窗开关兜底：gm-shim 直接改 GM 值后会派发这个事件。
      * 即使主脚本没有注册菜单（例如 Docs 中文页路径未命中词库），
-     * 弹窗里的三个开关也能即时生效。
+     * 弹窗里的开关也能即时生效。
      */
     function setupPopupFeatureListener() {
         window.addEventListener('ghcn-feature-toggle', event => {
@@ -2403,7 +3630,10 @@
             State.featureSet[detail.key] = value;
             GM_setValue(detail.key, value);
 
-            if (detail.key === 'enable_RegExp') {
+            if (detail.key === 'ghcn_master') {
+                // 总开关影响整页 DOM，必须刷新才能恢复原文 / 重新注入译文
+                setTimeout(() => location.reload(), 60);
+            } else if (detail.key === 'enable_RegExp') {
                 resetTransCache();
                 if (value && State.pageConfig) traversePage('弹窗开关触发遍历');
             } else if (detail.key === 'enable_transDesc') {
