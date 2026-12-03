@@ -13,8 +13,8 @@
       "title": "Chrome / Edge 扩展包",
       "category": "浏览器扩展",
       "version": "1.9.6",
-      "size": 1027385,
-      "sha256": "affe3a20f1e9081da8f25653fbfee89da4b2b9ed4611f5aae56edc76a741c55b",
+      "size": 1027978,
+      "sha256": "6415bc8c6895be2d027ac87e7a93a9cfc31969113f406c2f09aed91425423430",
       "url": "downloads/github-chinese-extension.zip"
     },
     "main.user.js": {
