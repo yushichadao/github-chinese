@@ -12141,7 +12141,7 @@
   "This selection is maintained for 180 days.": "此选择保留 180 天。",
   "Please review your selections regularly.": "请定期查看你的选择。",
 
-  /* GitHub中文化增强版：Docs 英文可信源译文（1.9.6）
+  /* GitHub中文化增强版：Docs 英文可信源译文（1.9.6.1）
    * 品牌名 Free / Pro / Team / GitHub / Copilot 保留；
    * 一词多义按语境处理：issue → 议题，review → 审查，assignee → 负责人。 */
   "Home": "主页",
